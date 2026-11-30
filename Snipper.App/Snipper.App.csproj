@@ -6,7 +6,7 @@
     <SupportedOSPlatformVersion>10.0.22000.0</SupportedOSPlatformVersion>
     <AssemblyName>Snipper</AssemblyName>
     <RootNamespace>Snipper.App</RootNamespace>
-    <Version>2.1.1</Version>
+    <Version>2.2.0</Version>
     <Product>Snipper</Product>
     <AssemblyTitle>Snipper</AssemblyTitle>
     <PackageLicenseExpression>GPL-3.0-only</PackageLicenseExpression>
@@ -26,6 +26,9 @@
     <PublishSingleFile>true</PublishSingleFile>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <!-- Not compressed: a compressed exe is unpacked into memory, about 80 MB more while running. -->
+    <!-- Compiled ahead, so that nothing is compiled while it is being used. -->
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <PublishReadyToRunComposite>false</PublishReadyToRunComposite> <!-- it adds 75 MB -->
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
 
@@ -35,6 +38,11 @@
     <!-- Carried inside Snipper.exe and written out when installing. -->
     <ProjectReference Include="..\Snipper.Unins\Snipper.Unins.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" UndefineProperties="RuntimeIdentifier;SelfContained;TargetFramework" />
     <EmbeddedResource Include="..\Snipper.Unins\bin\$(Configuration)\net48\unins.exe" LogicalName="unins.exe" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Large, and little of it is used. -->
+    <PublishReadyToRunExclude Include="Microsoft.Windows.SDK.NET.dll" />
   </ItemGroup>
 
   <ItemGroup>

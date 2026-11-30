@@ -2,7 +2,20 @@
 
 Only versions from 1.2.0 on are published as releases. Earlier ones were local builds.
 
-## 2.1.1 (not released yet)
+## 2.2.0 (not released yet)
+
+- Editor: **Edit** on a screenshot's result grows it into an editor with crop, draw, highlight, arrow, box, text, blur, undo and redo
+- Results show a small picture of the capture. Clicking one enlarges it to 400 on its longer side.
+- **Inspect**: a full-size viewer with zoom, copy, open, show in folder and edit
+- Opens much faster after a pause, and at the first use
+- Smoother opening and leaving: the screen's dimming is no longer redrawn on every step
+- Results come in more slowly and softly
+- Settings, the capture screen, enlarged results and the viewer close when another app comes to the front
+- Fixed: Esc did nothing when the capture screen did not have the keyboard, for example after Alt+Tab
+- Fixed: a result that was only copied never closed by itself
+- Less memory in use. The exe is 188 MB.
+
+## 2.1.1 (not released)
 
 - **Start with Windows** can be chosen when installing, and is on unless you untick it
 

@@ -3,10 +3,10 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:Snipper.App"
         Title="Snipper" WindowStyle="None" ResizeMode="NoResize" AllowsTransparency="True" Background="Transparent"
-        Topmost="True" ShowActivated="False" Width="820" Height="200" UseLayoutRounding="True">
+        Topmost="True" ShowActivated="False" Width="920" Height="560" UseLayoutRounding="True">
     <!-- The window is larger than the island, which changes size inside it. Empty parts let clicks through. -->
     <local:Island x:Name="Bar" Style="{StaticResource Island}" Padding="18,6,8,6">
-        <Grid HorizontalAlignment="Center">
+        <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
             <StackPanel x:Name="RecordingPanel" Orientation="Horizontal">
                 <Ellipse x:Name="Dot" Width="10" Height="10" Fill="#FFFF5A52" Margin="0,0,10,0" />
                 <TextBlock x:Name="Clock" Text="0:00" Foreground="{StaticResource Text}" FontSize="14" VerticalAlignment="Center"
@@ -18,15 +18,27 @@
                     </StackPanel>
                 </Button>
             </StackPanel>
-            <StackPanel x:Name="DonePanel" Orientation="Horizontal" Visibility="Collapsed">
+            <StackPanel>
+            <Button x:Name="LargeButton" Style="{StaticResource Plain}" Padding="0" Margin="0,6,0,10" HorizontalAlignment="Center" Click="OnResize"
+                    Visibility="Collapsed" AutomationProperties.Name="Make smaller">
+                <Border x:Name="Large" CornerRadius="14" />
+            </Button>
+            <StackPanel x:Name="DonePanel" Orientation="Horizontal" HorizontalAlignment="Center" Visibility="Collapsed">
+                <Button x:Name="PreviewButton" Style="{StaticResource Plain}" Padding="0" Margin="0,0,10,0" Click="OnResize"
+                        Visibility="Collapsed" AutomationProperties.Name="Enlarge">
+                    <Border x:Name="Preview" Height="28" CornerRadius="6" />
+                </Button>
                 <TextBlock x:Name="Message" Foreground="{StaticResource Text}" FontSize="13" VerticalAlignment="Center" MaxWidth="420"
                            TextWrapping="Wrap" Margin="0,0,10,0" AutomationProperties.LiveSetting="Polite" />
+                <Button Style="{StaticResource Plain}" x:Name="InspectButton" Content="Inspect" Click="OnInspect" AutomationProperties.Name="Inspect screenshot" Visibility="Collapsed" />
+                <Button Style="{StaticResource Plain}" x:Name="EditButton" Content="Edit" Click="OnEdit" AutomationProperties.Name="Edit screenshot" />
                 <Button Style="{StaticResource Plain}" x:Name="OpenButton" Content="Open" Click="OnOpen" AutomationProperties.Name="Open file" />
                 <Button Style="{StaticResource Plain}" x:Name="FolderButton" Content="Folder" Click="OnFolder" AutomationProperties.Name="Show in folder" />
                 <Button Style="{StaticResource Plain}" Content="New" Click="OnNew" AutomationProperties.Name="New capture" />
                 <Button Click="OnClose" AutomationProperties.Name="Close">
                     <TextBlock Style="{StaticResource Icon}" FontSize="12" Text="&#xE711;" />
                 </Button>
+            </StackPanel>
             </StackPanel>
         </Grid>
     </local:Island>

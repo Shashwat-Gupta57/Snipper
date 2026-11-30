@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Media;
@@ -35,6 +36,55 @@ public static class Screenshot
         await capture.WaitForFirstFrame();
         return capture.ReadPixels();
     }
+
+    /// <summary>
+    /// What a screen shows now, without the mouse pointer. Needs no GPU device, which takes 0.25 s or more to create
+    /// after a pause, so the capture screen can open at once.
+    /// </summary>
+    public static BitmapSource Freeze(DesktopItem monitor)
+    {
+        var b = monitor.Bounds;
+        nint screen = GetDC(0), memory = CreateCompatibleDC(screen), bitmap = 0, before = 0;
+        try
+        {
+            var info = new BITMAPINFO { Size = 40, Width = b.Width, Height = -b.Height /* first line on top */, Planes = 1, BitCount = 32 };
+            bitmap = CreateDIBSection(memory, ref info, 0, out nint pixels, 0, 0);
+            if (bitmap == 0) throw new Win32Exception();
+            before = SelectObject(memory, bitmap);
+            if (!BitBlt(memory, 0, 0, b.Width, b.Height, screen, b.X, b.Y, 0x00CC0020 /* SRCCOPY */)) throw new Win32Exception();
+            GdiFlush();
+            var image = BitmapSource.Create(b.Width, b.Height, 96, 96, PixelFormats.Bgr32, null, pixels, b.Width * 4 * b.Height, b.Width * 4);
+            image.Freeze();
+            return image;
+        }
+        finally
+        {
+            if (before != 0) SelectObject(memory, before);
+            if (bitmap != 0) DeleteObject(bitmap);
+            DeleteDC(memory);
+            ReleaseDC(0, screen);
+        }
+    }
+
+    /// <summary>Gets the GPU ready in the background, for a window or a recording.</summary>
+    public static void WarmUp() => Task.Run(() =>
+    {
+        SharedDevice.Rent();
+        SharedDevice.Return();
+    });
+
+    [StructLayout(LayoutKind.Sequential)]
+    struct BITMAPINFO { public int Size, Width, Height; public short Planes, BitCount; public int Compression, SizeImage, XPerMetre, YPerMetre, Used, Important, Colours; }
+
+    [DllImport("user32")] static extern nint GetDC(nint hwnd);
+    [DllImport("user32")] static extern int ReleaseDC(nint hwnd, nint dc);
+    [DllImport("gdi32")] static extern nint CreateCompatibleDC(nint dc);
+    [DllImport("gdi32")] static extern bool DeleteDC(nint dc);
+    [DllImport("gdi32", SetLastError = true)] static extern nint CreateDIBSection(nint dc, ref BITMAPINFO info, uint usage, out nint pixels, nint section, uint offset);
+    [DllImport("gdi32")] static extern nint SelectObject(nint dc, nint item);
+    [DllImport("gdi32")] static extern bool DeleteObject(nint item);
+    [DllImport("gdi32")] static extern bool GdiFlush();
+    [DllImport("gdi32", SetLastError = true)] static extern bool BitBlt(nint to, int x, int y, int w, int h, nint from, int fromX, int fromY, uint operation);
 
     public static void SavePng(BitmapSource image, string path)
     {

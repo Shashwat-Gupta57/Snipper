@@ -22,6 +22,7 @@ public partial class App : Application
     Update? update;
     Forms.ToolStripMenuItem? updateItem;
     Action? balloonClick;
+    DispatcherTimer? rest;
     bool priority, opening, exiting, updating, installDeclined, dismissing;
     const string OpenEvent = @"Local\Snipper.Open", QuitEvent = @"Local\Snipper.Quit";
 
@@ -71,6 +72,14 @@ public partial class App : Application
             Shutdown();
             return;
         }
+        // Alt+Tab and the like leave the capture screen, rather than leaving it on top without the keyboard.
+        Deactivated += (_, _) => Dispatcher.BeginInvoke(() =>
+        {
+            if (overlays.Any(o => o.IsVisible) && !overlays.Any(o => o.IsActive)) Dismiss();
+        });
+        // Windows slows down programs without a visible window, so a shortcut pressed after a pause was answered late.
+        var throttling = new Throttling(1, 0x1 | 0x4 /* execution speed, timer resolution */, 0 /* none of them */);
+        SetProcessInformation(GetCurrentProcess(), 4 /* ProcessPowerThrottling */, ref throttling, Marshal.SizeOf<Throttling>());
         DispatcherUnhandledException += (_, x) =>
         {
             x.Handled = true;
@@ -116,12 +125,19 @@ public partial class App : Application
         else if (e.Args.Contains(Updater.UpdatedArgument)) Notify("Snipper is up to date", $"You now have version {Updater.Current}.");
         else if (!e.Args.Contains(Autostart.Argument)) Open();
 
+        // Loads and compiles what the first opening needs.
+        _ = Dispatcher.BeginInvoke(() => new OverlayWindow(Desktop.Monitors()[0], new WriteableBitmap(1, 1, 96, 96, PixelFormats.Bgr32, null), [], true).Close(), DispatcherPriority.ApplicationIdle);
         Updater.CleanUp();
         var daily = new DispatcherTimer { Interval = TimeSpan.FromHours(12) };
         daily.Tick += (_, _) => _ = CheckForUpdate(notify: true);
         daily.Start();
         _ = CheckForUpdate(notify: true);
     }
+
+    record struct Throttling(uint Version, uint Control, uint State);
+
+    [DllImport("kernel32")] static extern nint GetCurrentProcess();
+    [DllImport("kernel32")] static extern bool SetProcessInformation(nint process, int kind, ref Throttling value, int size);
 
     protected override void OnExit(ExitEventArgs e)
     {
@@ -154,7 +170,9 @@ public partial class App : Application
         var cursor = Desktop.CursorPosition();
         foreach (var monitor in Desktop.Monitors())
         {
-            var frozen = await Screenshot.CaptureAsync(CaptureTarget.Screen(monitor.Handle), Settings.Current.ScreenshotPointer);
+            var frozen = Settings.Current.ScreenshotPointer
+                ? await Screenshot.CaptureAsync(CaptureTarget.Screen(monitor.Handle), pointer: true)
+                : await Task.Run(() => Screenshot.Freeze(monitor));
             var overlay = new OverlayWindow(monitor, frozen, windows, monitor.Contains(cursor.X, cursor.Y));
             overlay.Cancelled += Dismiss;
             overlay.SettingsRequested += () => OpenSettings(reopen: true);
@@ -162,7 +180,7 @@ public partial class App : Application
             overlays.Add(overlay);
         }
         foreach (var o in overlays) o.Show();
-        overlays.First(o => o.HasToolbar).Activate();
+        overlays.First(o => o.HasToolbar).TakeKeyboard();
         pill?.Close(); // the previous result, if it is still up
         pill = null;
     }
@@ -180,8 +198,9 @@ public partial class App : Application
             settings.ShowUpdate(update, null);
             settings.Closed += (_, _) =>
             {
+                bool clickedAway = settings.ClickedAway;
                 settings = null;
-                if (reopen && !exiting) Open();
+                if (reopen && !exiting && !clickedAway) Open();
             };
         }
         // Hidden first and closed last, see OnSelected. During a recording the overlays belong to it.
@@ -333,17 +352,72 @@ public partial class App : Application
     {
         foreach (var o in overlays.ToList()) o.Close();
         overlays.Clear();
+        Rest();
     }
 
     async void OnSelected(Selection s)
     {
         // Closing our last visible window makes WPF rebuild its graphics device, a 1.3 s freeze. Close once the pill is up.
         foreach (var o in overlays) o.Hide();
-        pill = new PillWindow(s.Monitor);
+        pill = NewPill(s.Monitor);
         if (Options.Video) await Record(s, pill);
         else await Snap(s, pill);
         CloseOverlays();
         if (exiting) Shutdown();
+    }
+
+    PillWindow NewPill(DesktopItem monitor)
+    {
+        var made = new PillWindow(monitor);
+        made.PictureClicked += OpenPicture;
+        made.Closed += (_, _) =>
+        {
+            if (pill == made) pill = null; // it holds the picture
+            Rest();
+        };
+        return made;
+    }
+
+    /// <summary>Gives back the memory of pictures, a while after the last use.</summary>
+    void Rest()
+    {
+        rest ??= new DispatcherTimer(TimeSpan.FromSeconds(30), DispatcherPriority.ApplicationIdle, (_, _) =>
+        {
+            rest!.Stop();
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            GC.Collect();
+        }, Dispatcher);
+        rest.Stop();
+        rest.Start();
+    }
+
+    void OpenPicture(PillWindow from, bool edit)
+    {
+        var image = from.Image!;
+        var editor = new EditorWindow(from.Monitor, image, from.IslandSize, from.SmallSize, edit, from.FilePath);
+        (string Text, string? Path, BitmapSource Image) result = ("", null, image);
+        editor.Save = edited =>
+        {
+            var (text, path) = Deliver(edited);
+            result = (text, path, edited);
+        };
+        editor.ContentRendered += (_, _) => from.Close();
+        editor.Finished += () =>
+        {
+            // The bar of a recording stays.
+            if (pill is { IsRecording: true })
+            {
+                Notify("Snipper", result.Text);
+                return;
+            }
+            pill?.Close();
+            pill = NewPill(from.Monitor);
+            pill.ShowDone(result.Text, result.Path, result.Image, editable: true);
+        };
+        editor.Closed += (_, _) => Rest();
+        editor.Show();
+        editor.Activate();
     }
 
     [DllImport("user32")] static extern bool AllowSetForegroundWindow(int processId);
@@ -358,17 +432,24 @@ public partial class App : Application
                 { Area: { } a } => new CroppedBitmap(s.Frozen, a),
                 _ => s.Frozen,
             };
-            var after = Settings.Current.AfterScreenshot;
-            bool copied = after != After.Save && TryCopy(() => Clipboard.SetImage(new FormatConvertedBitmap(image, PixelFormats.Bgr32, null, 0)));
-            string? path = null;
-            if (after != After.Copy || !copied)
-            {
-                path = NewFile(Settings.Current.ScreenshotFolder, "Snip", "png");
-                Screenshot.SavePng(image, path);
-            }
-            pill.ShowDone(Describe("Screenshot", after, copied), path);
+            var (text, path) = Deliver(image);
+            pill.ShowDone(text, path, image, editable: true);
         }
         catch (Exception e) { pill.ShowDone($"Screenshot failed: {e.Message}", null); }
+    }
+
+    /// <summary>Copies and saves a screenshot, as chosen in the settings.</summary>
+    static (string Text, string? Path) Deliver(BitmapSource image)
+    {
+        var after = Settings.Current.AfterScreenshot;
+        bool copied = after != After.Save && Copy(image);
+        string? path = null;
+        if (after != After.Copy || !copied)
+        {
+            path = NewFile(Settings.Current.ScreenshotFolder, "Snip", "png");
+            Screenshot.SavePng(image, path);
+        }
+        return (Describe("Screenshot", after, copied), path);
     }
 
     static async Task Record(Selection s, PillWindow pill)
@@ -395,7 +476,7 @@ public partial class App : Application
             }
             pill.ShowDone(Describe("Recording", o.AfterVideo, copied)
                 + (result.Dropped > 0 ? $" ({result.Dropped} frames dropped)" : "")
-                + (result.SoundProblem is { } p ? $", without sound: {p}" : ""), path);
+                + (result.SoundProblem is { } p ? $", without sound: {p}" : ""), path, result.Last);
         }
         catch (Exception e) { pill.ShowDone($"Recording failed: {e.Message}", null); }
     }
@@ -407,6 +488,8 @@ public partial class App : Application
         (_, true) => $"{what} copied and saved",
         _ => $"{what} saved (clipboard was busy)",
     };
+
+    public static bool Copy(BitmapSource image) => TryCopy(() => Clipboard.SetImage(new FormatConvertedBitmap(image, PixelFormats.Bgr32, null, 0)));
 
     static bool TryCopy(Action copy)
     {
