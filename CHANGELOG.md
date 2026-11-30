@@ -2,7 +2,7 @@
 
 Only versions from 1.2.0 on are published as releases. Earlier ones were local builds.
 
-## 1.3.0 (not released yet)
+## 1.3.0 (2026-11-30)
 
 - Installs itself for the current user, with an optional desktop shortcut
 - Uninstaller, also from Windows Settings. Captures and settings are kept.
