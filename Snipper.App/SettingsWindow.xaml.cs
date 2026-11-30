@@ -13,6 +13,11 @@ public partial class SettingsWindow : Window
 {
     readonly TextBlock shortcutText, updateText;
     readonly Button updateButton;
+    readonly System.Windows.Shapes.Path spinner = new()
+    {
+        Data = Geometry.Parse("M 8,1 A 7,7 0 1 1 1,8"), Width = 16, Height = 16, StrokeThickness = 2, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round,
+        RenderTransformOrigin = new(0.5, 0.5), RenderTransform = new RotateTransform(), Margin = new(0, 0, 8, 0), Visibility = Visibility.Collapsed,
+    };
     StackPanel card = null!; // the one rows are being added to
 
     bool choosing; // a folder
@@ -58,11 +63,12 @@ public partial class SettingsWindow : Window
         Row("Shortcut", shortcutText, Button("Change", "Change shortcut", "Tinted", () => ChangeShortcut?.Invoke()));
 
         Section("About");
+        spinner.Stroke = Brush("Accent");
         updateText = Value("");
         updateText.MaxWidth = 220;
         AutomationProperties.SetLiveSetting(updateText, AutomationLiveSetting.Polite);
         updateButton = Button("", "", "Tinted", () => UpdateClicked?.Invoke());
-        Row($"Version {Updater.Current}", updateText, updateButton);
+        Row($"Version {Updater.Current}", spinner, updateText, updateButton);
         Row("Licence", Value("GPL-3.0, without any warranty"));
         Row("Snipper runs in the background", Button("Quit Snipper", "Quit Snipper", "Destructive", () => QuitClicked?.Invoke()));
     }
@@ -76,6 +82,8 @@ public partial class SettingsWindow : Window
         updateButton.Style = (Style)FindResource(update is null ? "Tinted" : "Filled");
         AutomationProperties.SetName(updateButton, text);
         updateButton.IsEnabled = !busy;
+        spinner.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
+        Motion.Spin((RotateTransform)spinner.RenderTransform, busy);
         updateText.Text = status ?? "";
     }
 

@@ -23,6 +23,7 @@ public partial class App : Application
     Forms.ToolStripMenuItem? updateItem;
     Action? balloonClick;
     DispatcherTimer? rest;
+    string? updateStatus; // of what is going on, for settings opened meanwhile
     bool priority, opening, exiting, updating, installDeclined, dismissing;
     const string OpenEvent = @"Local\Snipper.Open", QuitEvent = @"Local\Snipper.Quit";
 
@@ -195,7 +196,7 @@ public partial class App : Application
             settings.ChangeShortcut += OpenSetup;
             settings.UpdateClicked += () => _ = update is null ? CheckForUpdate(notify: false) : InstallUpdate();
             settings.QuitClicked += Quit;
-            settings.ShowUpdate(update, null);
+            settings.ShowUpdate(update, updateStatus, updateStatus is not null);
             settings.Closed += (_, _) =>
             {
                 bool clickedAway = settings.ClickedAway;
@@ -275,17 +276,24 @@ public partial class App : Application
         tray.ShowBalloonTip(5000, title, text, Forms.ToolTipIcon.None);
     }
 
+    void ShowUpdate(string? status, bool busy = false)
+    {
+        updateStatus = busy ? status : null;
+        settings?.ShowUpdate(update, status, busy);
+    }
+
     /// <param name="notify">Found in the background, so tell the user; otherwise the settings window shows the answer.</param>
     async Task CheckForUpdate(bool notify)
     {
         if (updating) return;
-        settings?.ShowUpdate(update, "Checking…");
+        ShowUpdate("Checking…", busy: true);
         try
         {
             var found = await Updater.CheckAsync();
+            if (updating) return; // begun meanwhile
             bool isNew = found is not null && found.Version != update?.Version;
             update = found;
-            settings?.ShowUpdate(update, update is null ? "This is the newest version." : null);
+            ShowUpdate(update is null ? "This is the newest version." : null);
             if (!isNew) return;
             if (updateItem is null)
             {
@@ -297,7 +305,7 @@ public partial class App : Application
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException or KeyNotFoundException or InvalidOperationException)
         {
-            settings?.ShowUpdate(update, "Couldn't check for updates. Are you online?");
+            ShowUpdate("Couldn't check for updates. Are you online?");
         }
     }
 
@@ -311,10 +319,11 @@ public partial class App : Application
             return;
         }
         updating = true;
+        ShowUpdate("Connecting…", busy: true); // the download can take seconds to begin
         try
         {
             if (settings is null) Notify("Snipper", $"Downloading version {update.Version}. Snipper will restart.");
-            var percent = new Progress<int>(p => { if (updating) settings?.ShowUpdate(update, $"Downloading {p}%", busy: true); });
+            var percent = new Progress<int>(p => { if (updating) ShowUpdate(p < 100 ? $"Downloading {p}%" : "Checking the download…", busy: true); });
             var downloaded = await Updater.DownloadAsync(update, percent);
             // A recording may have started meanwhile.
             while (pill is { IsRecording: true }) await Task.Delay(500);
@@ -326,7 +335,7 @@ public partial class App : Application
             or InvalidDataException or System.ComponentModel.Win32Exception)
         {
             updating = false;
-            settings?.ShowUpdate(update, $"Update failed: {e.Message}");
+            ShowUpdate($"Update failed: {e.Message}");
             if (settings is null) Notify("Snipper update failed", e.Message);
         }
     }
