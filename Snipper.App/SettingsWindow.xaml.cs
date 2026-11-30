@@ -8,12 +8,17 @@ using Snipper.Core;
 
 namespace Snipper.App;
 
-/// <summary>Every change is saved as it is made.</summary>
+/// <summary>Every change is saved as it is made. Closes when another app is clicked.</summary>
 public partial class SettingsWindow : Window
 {
     readonly TextBlock shortcutText, updateText;
     readonly Button updateButton;
     StackPanel card = null!; // the one rows are being added to
+
+    bool choosing; // a folder
+
+    /// <summary>It closed because another app came to the front.</summary>
+    public bool ClickedAway { get; private set; }
 
     public event Action? ChangeShortcut, UpdateClicked, QuitClicked;
 
@@ -24,6 +29,7 @@ public partial class SettingsWindow : Window
         Motion.Appear(this);
         MaxHeight = SystemParameters.WorkArea.Height;
         KeyDown += (_, e) => { if (e.Key == Key.Escape) Close(); };
+        Snipper.App.ClickedAway.Watch(this, OnClickedAway);
         var s = Settings.Current;
         (string, After)[] after = [("Save", After.Save), ("Copy", After.Copy), ("Copy and save", After.CopyAndSave)];
 
@@ -73,6 +79,13 @@ public partial class SettingsWindow : Window
         updateText.Text = status ?? "";
     }
 
+    void OnClickedAway()
+    {
+        if (choosing) return;
+        ClickedAway = true;
+        Close();
+    }
+
     void OnBack(object sender, RoutedEventArgs e) => Close();
 
     void Section(string title)
@@ -117,7 +130,10 @@ public partial class SettingsWindow : Window
         {
             var dialog = new OpenFolderDialog { Title = label };
             if (Directory.Exists(path.Text)) dialog.InitialDirectory = path.Text;
-            if (dialog.ShowDialog(this) != true) return;
+            choosing = true;
+            bool chosen = dialog.ShowDialog(this) == true;
+            choosing = false;
+            if (!chosen) return;
             path.Text = dialog.FolderName;
             path.ToolTip = dialog.FolderName;
             set(dialog.FolderName);

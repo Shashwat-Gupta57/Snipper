@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.WindowsRuntime;
 using System.Threading.Channels;
+using System.Windows.Media.Imaging;
 using Vortice.Direct3D11;
 using Vortice.DXGI;
 using Windows.Graphics.DirectX.Direct3D11;
@@ -16,7 +17,8 @@ namespace Snipper.Core;
 /// <param name="Dropped">Frames skipped because the machine couldn't keep up.</param>
 /// <param name="Captured">Distinct frames Windows delivered; low for a still picture.</param>
 /// <param name="SoundProblem">Why sound was asked for but is missing.</param>
-public sealed record RecordingResult(string Path, int Written, int Dropped, int Captured, string? SoundProblem);
+/// <param name="Last">The last picture, if it could be read.</param>
+public sealed record RecordingResult(string Path, int Written, int Dropped, int Captured, string? SoundProblem, BitmapSource? Last);
 
 public enum VideoCodec { H264, H265 }
 public enum VideoQuality { Low, Medium, High }
@@ -199,7 +201,10 @@ public static class Recorder
                 await job.TranscodeAsync();
             }
             if (failure is not null) throw new InvalidOperationException($"Recording stopped early: {failure.Message}", failure);
-            return new(path, written, dropped, capture.FramesArrived, soundProblem);
+            BitmapSource? last = null;
+            try { last = capture.ReadPixels(); }
+            catch (Exception) { } // the recording is fine without it
+            return new(path, written, dropped, capture.FramesArrived, soundProblem, last);
         }
         catch
         {

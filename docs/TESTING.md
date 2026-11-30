@@ -19,6 +19,7 @@ Needs ffmpeg and ffprobe on the PATH. **The tests open windows, record your whol
 |---|---|---|
 | shortcut: text round-trips | Parsing, bad input refused | Pass |
 | update: only newer, checkable releases | Version order, checksum required, our repository only | Pass |
+| editor: marks, crop, blur, undo | Untouched pixels stay exact, blur leaves no detail up to its edges, undo and redo | Pass |
 | motion: springs | Start at 0, settle at 1, overshoot only with bounce | Pass |
 | screenshot: screen, area, covered window | Exact size and exact colour | Pass |
 | video: screen, 5 s | Size, length, frame rate, motion | Pass |
@@ -46,6 +47,10 @@ The whole list passed together on the code of 2.0.0, with the PC left alone. Two
 | 120 fps, 4 s | 480 frames, 0–1 dropped |
 | Colour, screenshot | Exact |
 | Colour, video | Within 2 of 255 |
+| Capture screen, shortcut handled to first frame (2.2.0) | first 150 ms; repeated 47–112 ms; after 35 s with memory trimmed 54 ms |
+| The same before 2.2.0 | first 4.7 s in that run (graphics driver 3.6 s), repeated 169–203 ms, after 35 s 290 ms |
+| Steps of the toolbar opening and leaving (2.2.0) | 6.0 ms on average, 7–9 ms at worst |
+| The same before 2.2.0 | opening 9–10 ms, at worst 24–42; leaving 17–22 ms, at worst 22–31 |
 | Processor use | About 20–25% of one core, including drawing the test animation |
 | Click to first recorded frame | About 0.6 s (one early build) |
 | Capture screen ready after starting the exe | Not measured on its own; the first-start window took 1.2–1.9 s |
@@ -116,7 +121,25 @@ Positions (2.1.0): on each of the four edges, opening, both modes, rapid switchi
 
 The install and uninstall cases were repeated on 2.1.1 code and passed, with three more: **Start with Windows** is ticked by default and starts the installed copy; an upgrade keeps it off when it was switched off; unticked, nothing is added. Uninstalling removes it. An actual sign-in to Windows was not tried. **Not tested:** the motion on 4K screens or slow processors, where drawing by the processor costs more.
 
-## Failures### Still open
+### Editor, viewer and focus (2.2.0)
+
+Run on the program's own windows from a test program, and once from start to end on a separate copy.
+
+| Case | Result |
+|---|---|
+| Result grows into the editor; every tool; crop by corner, side, moving, redrawing, stray click; undo | Pass |
+| Cancel with edits asks first; a failed save keeps the editor and says why | Pass |
+| Enlarged result: longer side 400 for wide, tall and tiny pictures; shrinks back to the same size | Pass |
+| Viewer: zoom, back, turning into the editor, saving from there | Pass |
+| The GDI picture is identical to Windows capture | Pass, on a still test picture |
+| Esc without the keyboard; another app in front closes the capture screen; same for settings | Pass, on the final code. Two earlier runs failed: the capture screen had not been given the keyboard, which is fixed, and the test had failed to move the focus. |
+| Small picture in recording results, taken from the recording | Pass |
+
+Memory and speed are above. Other automated tests rerun: motion, shortcut, update, screenshot. **Not tested:** real mouse, pen or keyboard in the editor, on battery, an idle of 10 minutes, several screens, games in full screen with the GDI picture, the viewer's Open and Show in folder, the priority shortcut with the new focus handling, and the recording and sound tests.
+
+## Failures
+
+### Still open
 
 | Failure | What is known |
 |---|---|

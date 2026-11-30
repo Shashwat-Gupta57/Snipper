@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Snipper settings" Width="580" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterScreen"
         Background="{StaticResource Page}" Foreground="{StaticResource Text}" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13"
-        UseLayoutRounding="True">
+        Topmost="True" UseLayoutRounding="True">
     <DockPanel>
         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="12,12,24,0">
             <Button x:Name="BackButton" Click="OnBack" AutomationProperties.Name="Back">

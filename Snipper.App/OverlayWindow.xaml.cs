@@ -7,6 +7,7 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
+using System.Windows.Threading;
 using Snipper.Core;
 
 namespace Snipper.App;
@@ -51,16 +52,39 @@ public partial class OverlayWindow : Window
             Durations.Visibility = Visibility.Collapsed;
             Durations.Opacity = 0;
         }
-        Motion.BeforeDrop(Bar, Dim, Hint);
+        Motion.BeforeDrop(Bar, Hint);
         // Not Loaded: the first frame takes longest, and would swallow the start of the movement.
         ContentRendered += (_, _) =>
         {
             Motion.Drop(Bar, Items.Children.OfType<FrameworkElement>().SelectMany(i => i == DurationsClip ? Durations.Children.OfType<FrameworkElement>() : [i]));
-            Motion.Fade(Dim, 0, 1, 220);
-            Motion.Fade(Hint, 0, 1, 400);
+            Motion.Show(this, VisibilityLevelProperty);
+            Motion.Fade(Hint, 0, 1, 250);
+            var ready = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(600) }; // not while it moves
+            ready.Tick += (_, _) =>
+            {
+                ready.Stop();
+                WarmUp();
+            };
+            ready.Start();
         };
 
-        SourceInitialized += (_, _) => Place();
+        SourceInitialized += (_, _) =>
+        {
+            var handle = new WindowInteropHelper(this).Handle;
+            SetWindowLongW(handle, -20 /* extended style */, GetWindowLongW(handle, -20) | 0x80000 /* layered */);
+            SetLevel(0);
+            Place();
+            if (!hasToolbar) return;
+            // Esc works wherever the keyboard is: Windows doesn't always let a window opened by a shortcut have it.
+            RegisterHotKey(handle, 1, 0x4000 /* no repeat */, KeyInterop.VirtualKeyFromKey(Key.Escape));
+            HwndSource.FromHwnd(handle).AddHook((nint _, int message, nint _, nint _, ref bool handled) =>
+            {
+                if (message == 0x0312 /* WM_HOTKEY */) Cancelled?.Invoke();
+                return 0;
+            });
+        };
+        // While recording it is hidden, not closed, and Esc belongs to others again.
+        IsVisibleChanged += (_, _) => { if (!IsVisible) UnregisterHotKey(new WindowInteropHelper(this).Handle, 1); };
         // Landing on a monitor with another scale makes WPF resize the window, so put it back.
         DpiChanged += (_, _) => Dispatcher.BeginInvoke(Place);
         SizeChanged += (_, _) => Draw();
@@ -112,6 +136,33 @@ public partial class OverlayWindow : Window
         SetWindowPos(new WindowInteropHelper(this).Handle, -1, b.X, b.Y, b.Width, b.Height, 0x0010 /* no activate */);
     }
 
+    public static readonly DependencyProperty VisibilityLevelProperty = DependencyProperty.Register("VisibilityLevel", typeof(double), typeof(OverlayWindow),
+        new PropertyMetadata(0.0, (d, e) => ((OverlayWindow)d).SetLevel((double)e.NewValue)));
+
+    /// <summary>
+    /// How much of the window shows over the desktop it pictures. Left to Windows, dimming costs nothing;
+    /// fading the dimming itself redraws the whole screen on every step.
+    /// </summary>
+    void SetLevel(double level) =>
+        SetLayeredWindowAttributes(new WindowInteropHelper(this).Handle, 0, (byte)Math.Round(255 * Math.Clamp(level, 0, 1)), 2 /* alpha */);
+
+    /// <summary>Windows may refuse the keyboard to a window opened by a hooked key. Joining the app in front for a moment settles it.</summary>
+    public void TakeKeyboard()
+    {
+        Activate();
+        nint front = GetForegroundWindow();
+        if (front == 0 || front == new WindowInteropHelper(this).Handle || IsHungAppWindow(front)) return;
+        int other = GetWindowThreadProcessId(front, 0), own = GetCurrentThreadId();
+        if (other == own || !AttachThreadInput(own, other, true)) return;
+        SetForegroundWindow(new WindowInteropHelper(this).Handle);
+        AttachThreadInput(own, other, false);
+    }
+
+    void WarmUp()
+    {
+        if (IsVisible && (Options.Video || Options.Shape == Shape.Window)) Screenshot.WarmUp();
+    }
+
     void OnOption(object sender, RoutedEventArgs e)
     {
         bool wasVideo = Options.Video;
@@ -125,6 +176,7 @@ public partial class OverlayWindow : Window
         if (Durations.Children.OfType<RadioButton>().FirstOrDefault(b => b.IsChecked == true) is { } chosen)
             Options.Seconds = int.Parse((string)chosen.Tag);
         ApplyOptions();
+        WarmUp();
     }
 
     void ApplyOptions()
@@ -153,8 +205,7 @@ public partial class OverlayWindow : Window
         IsHitTestVisible = false;
         highlight = null;
         Draw();
-        Motion.Fade(Dim, 1, 0, 300);
-        Motion.Fade(Hint, 1, 0, 100);
+        Motion.Vanish(this, VisibilityLevelProperty);
         return Motion.Retract(Bar);
     }
 
@@ -243,5 +294,16 @@ public partial class OverlayWindow : Window
         Canvas.SetTop(SizeTag, area.Y > 32 ? area.Y - 30 : area.Y + 6);
     }
 
+    [DllImport("user32")] static extern nint GetForegroundWindow();
+    [DllImport("user32")] static extern bool SetForegroundWindow(nint hwnd);
+    [DllImport("user32")] static extern bool IsHungAppWindow(nint hwnd);
+    [DllImport("user32")] static extern int GetWindowThreadProcessId(nint hwnd, nint process);
+    [DllImport("user32")] static extern bool AttachThreadInput(int thread, int to, bool attach);
+    [DllImport("kernel32")] static extern int GetCurrentThreadId();
+    [DllImport("user32")] static extern bool RegisterHotKey(nint hwnd, int id, int modifiers, int key);
+    [DllImport("user32")] static extern bool UnregisterHotKey(nint hwnd, int id);
+    [DllImport("user32")] static extern int GetWindowLongW(nint hwnd, int index);
+    [DllImport("user32")] static extern int SetWindowLongW(nint hwnd, int index, int value);
+    [DllImport("user32")] static extern bool SetLayeredWindowAttributes(nint hwnd, uint key, byte alpha, uint flags);
     [DllImport("user32")] static extern bool SetWindowPos(nint hwnd, nint after, int x, int y, int w, int h, uint flags);
 }

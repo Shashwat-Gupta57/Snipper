@@ -1,6 +1,6 @@
 # Privacy and data
 
-Everything Snipper reads, keeps, writes or sends. Describes version 2.1.0. Memory was measured on 2.0.0.
+Everything Snipper reads, keeps, writes or sends. Describes version 2.2.0.
 
 **In short:** no account, no analytics, no telemetry, no log files and no crash reports. Captures are written only to your computer. The only server Snipper contacts is GitHub, for updates.
 
@@ -9,23 +9,25 @@ Everything Snipper reads, keeps, writes or sends. Describes version 2.1.0. Memor
 | What | When | Where it goes |
 |---|---|---|
 | A still picture of **every** screen | Each time the capture screen opens, so it can be shown frozen | Memory only. The part you select is kept; the rest is discarded when the capture screen closes. During a recording it stays in memory until the recording ends. |
+| The last picture of a recording | When it ends, for the small picture in the result | Memory only, until the result closes |
 | Window titles and positions | Each time the capture screen opens, so a window can be picked | Memory only |
 | Screen, window or area video | Only while you record | The video file |
 | Everything the computer is playing | Only while you record with **Computer sound** on | The video file. This includes calls and notifications, not only the recorded window. |
 | Microphone | Never | |
 | Camera | Never | |
 
-Snipper hides its recording bar from captures. It can't record protected video such as many streaming services; that usually appears black.
+Snipper hides its recording bar, results, viewer and editor from captures. It can't record protected video such as many streaming services; that usually appears black.
 
 ## Keyboard
 
 - **Normal mode:** Windows tells Snipper only when its own shortcut is pressed. It sees no other keys.
 - **Priority mode** (you tick *Give Snipper priority*): Snipper uses a low-level keyboard hook, which sees **every** key press on the computer. Each press is compared with the shortcut and passed on. Key presses are never stored, written or sent. The code is [KeyHook.cs](../Snipper.App/KeyHook.cs).
+- **While the capture screen is open** Esc is registered with Windows as a shortcut, so Esc closes it wherever the keyboard is.
 - **While the shortcut window is open** the same hook runs, so it can tell which key you pressed. It keeps a key from other apps only while that window is in front.
 
 ## Clipboard
 
-Snipper writes to the clipboard when a capture is set to *Copy* or *Copy and save*: an image for screenshots, a file reference for videos. It never reads the clipboard.
+Snipper writes to the clipboard when a capture is set to *Copy* or *Copy and save*: an image for screenshots, a file reference for videos. **Copy** in the viewer does the same. It never reads the clipboard.
 
 ## Files it writes
 
@@ -34,7 +36,7 @@ Snipper writes to the clipboard when a capture is set to *Copy* or *Copy and sav
 | `Pictures\Snipper\Snip <date time>.png` | Screenshots. Folder can be changed. | Never by Snipper |
 | `Videos\Snipper\Recording <date time>.mp4` | Recordings. Folder can be changed. | Never by Snipper, except a failed recording that holds nothing |
 | `%TEMP%\Snipper\Recording *.mp4` | Videos set to *Copy* only, so there is a file to paste | At the next start after they are a day old |
-| `%LOCALAPPDATA%\Programs\Snipper\Snipper.exe` and `unins.exe` | The installed program, 176 MB and 18 KB | By uninstalling |
+| `%LOCALAPPDATA%\Programs\Snipper\Snipper.exe` and `unins.exe` | The installed program, 188 MB and 18 KB | By uninstalling |
 | `%APPDATA%\Snipper\settings.json` | The settings window's choices, including the two folder paths | Never by Snipper |
 | `%APPDATA%\Snipper\shortcut.txt` | The shortcut, and `priority` on a second line if chosen | Never by Snipper |
 | `%LOCALAPPDATA%\Snipper\update\Snipper.exe` | A downloaded update | 10 seconds after the new version starts |
@@ -47,6 +49,8 @@ Snipper writes to the clipboard when a capture is set to *Copy* or *Copy and sav
 **Cloud folders:** if your Pictures or Videos folder is synchronised, for example by OneDrive, captures saved there are uploaded by that service. Change the folder in settings to avoid this.
 
 File names contain the date and time only. Snipper adds no name, computer name or location to captures.
+
+**Editing** saves or copies the edited screenshot as a new capture. The original file stays where it is, **including whatever you blurred or cropped away**; delete it yourself if it must not be kept. The edited file contains only what you see in it.
 
 ### settings.json
 
@@ -87,9 +91,11 @@ There is currently no setting to turn off the update check. A firewall can block
 
 | What | Size | Source |
 |---|---|---|
-| At rest after starting, never used | 21 MB private, 87 MB working set | Measured, 2.0.0, 1920×1200 |
-| While being used, 24 openings in a row | 110–114 MB private, 193 MB working set, no growth | Measured, 2.0.0 |
-| At rest, 45 s after the last use | 48 MB private, 155 MB working set | Measured, 2.0.0 |
+| At rest after starting, never used | 25 MB private (21 MB in 2.0.0) | Measured, 2.2.0, 1920×1200 |
+| While being used, after 4, 8 and 12 openings in a row | 57, 71 and 77 MB private (110–114 MB in 2.0.0) | Measured, 2.2.0. Not followed further. |
+| At rest, 45 s after the last use | 44 MB private (48 MB in 2.0.0) | Measured, 2.2.0 |
+| With the editor open on a full-screen picture | 108–119 MB private | Measured, 2.2.0, with a testing tool attached |
+| 45 s after editing and recording | 126 MB private, with a testing tool attached, on an earlier 2.2.0 build | Measured. Such tools keep closed windows alive; without one it was not measured after a recording. |
 | The same before 2.0.0 | 160 MB at rest, about 300 MB after use | Measured |
 | Test program while recording 1920×1200 at 60 fps for 20 s | 231–423 MB at 5 s, depending on the build; then +28 MB at most, with no steady growth | Measured, several runs. Includes drawing the test animation. |
 | Frozen picture of each screen | width × height × 4 bytes: 9.2 MB at 1920×1200, 33 MB at 4K | Calculated |

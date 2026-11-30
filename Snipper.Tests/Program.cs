@@ -52,6 +52,46 @@ static class Program
             return Task.CompletedTask;
         });
 
+        yield return ("editor: marks, crop, blur, undo", () =>
+        {
+            // Black and white stripes, 1 px wide: blurring must leave none of them.
+            var stripes = new byte[100 * 80 * 4];
+            for (int i = 0; i < stripes.Length; i++) stripes[i] = i % 4 == 3 || i / 4 % 2 == 0 ? (byte)255 : (byte)0;
+            var picture = new Snipper.App.Picture(BitmapSource.Create(100, 80, 96, 96, PixelFormats.Bgr32, null, stripes, 400));
+            byte[] Pixels()
+            {
+                var image = picture.Render();
+                var p = new byte[image.PixelWidth * image.PixelHeight * 4];
+                image.CopyPixels(p, image.PixelWidth * 4, 0);
+                return p;
+            }
+            Check(Pixels().SequenceEqual(stripes), "untouched, every pixel is the same");
+            picture.Blur(new(10, 10, 40, 40));
+            var blurred = Pixels();
+            bool flat = true, outside = true;
+            for (int y = 0; y < 80; y++)
+                for (int x = 0; x < 100; x++)
+                {
+                    int i = y * 400 + x * 4;
+                    if (x is >= 10 and < 50 && y is >= 10 and < 50) flat &= blurred[i] is > 100 and < 155 && blurred[i + 3] == 255;
+                    else outside &= blurred[i] == stripes[i];
+                }
+            Check(flat, "blur leaves no stripe, up to its edges");
+            Check(outside, "and nothing outside changes");
+            picture.Add(new GeometryDrawing(Brushes.Red, null, new RectangleGeometry(new(60, 60, 10, 10))));
+            picture.CropTo(new(55, 55, 30, 20));
+            var cropped = Pixels();
+            Check(cropped.Length == 30 * 20 * 4, "crop size");
+            Check(cropped[(5 * 30 + 5) * 4 + 2] == 255 && cropped[(5 * 30 + 5) * 4] == 0 && cropped[(5 * 30 + 4) * 4 + 1] == stripes[(60 * 100 + 59) * 4 + 1], "marks stay in place when cropped");
+            picture.Undo(); picture.Undo(); picture.Undo();
+            Check(!picture.CanUndo && Pixels().SequenceEqual(stripes), "undo brings the original back");
+            picture.Redo();
+            Check(Pixels().SequenceEqual(blurred), "redo");
+            picture.CropTo(new(0, 0, 10, 10));
+            Check(!picture.CanRedo, "a new edit ends redo");
+            return Task.CompletedTask;
+        });
+
         yield return ("update: only newer, checkable releases from our repo are offered", () =>
         {
             const string ours = "https://github.com/Shashwat-Gupta57/Snipper/releases/download/v1.3.0/Snipper.exe";

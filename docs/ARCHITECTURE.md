@@ -30,7 +30,13 @@ Windows.Graphics.Capture ──► newest frame (GPU texture)
 
 ## How a screenshot is made
 
-Every screen is captured the moment the capture screen opens, and that frozen picture is what you select from. A window screenshot is taken from the window itself when you click it, so whatever covers it is not in the picture.
+Every screen is copied the moment the capture screen opens, and that frozen picture is what you select from. The copy is made with GDI, which needs no GPU device: creating one after a pause took 0.25 s and more. When the mouse pointer is to be in screenshots, Windows.Graphics.Capture is used instead. A window screenshot is taken from the window itself when you click it, so whatever covers it is not in the picture.
+
+## How editing works
+
+The result bar, the viewer and the editor look like one island: `EditorWindow` opens at the bar's place and size, the bar closes under it, and the island grows. `Picture` holds the original, the list of marks and the kept part; undo and redo go back and forth between such states. On screen the picture is scaled once to the size it is shown at. Saving draws everything at full size and then does what the settings say, as a new file.
+
+Blur replaces each square of at least 16 pixels by its average and blends between the averages, so the details are not in the saved file. It covers the area without see-through edges.
 
 ## How the shortcut works
 
@@ -45,7 +51,13 @@ Some laptops turn F6 into Win+Shift+S before Windows sees it. No list of registe
 
 The toolbar, the recording bar and the results are one black island. It comes in over the chosen edge as a small capsule and springs open, its items pop in from the centre, and it leaves by closing to a capsule and slipping over the edge. Changing between screenshot and video, and from recording to result, changes its length. On the left and right it is vertical and shows icons only; the names are in the tooltips. The recording bar and results keep off the taskbar, the toolbar covers it.
 
-Springs are described by duration and bounce, after Apple's session *Animate with springs* (WWDC23). Apple does not publish the Dynamic Island's own values; these were tuned by looking at recorded frames. Nothing waits for an animation, an interrupted one continues from where it is, and all of them are off when Windows' animation effects are off.
+Springs are described by duration and bounce, after Apple's session *Animate with springs* (WWDC23). Apple does not publish the Dynamic Island's own values; these were tuned by looking at recorded frames. Results use slower springs. The dimming of the capture screen is the whole window fading over the desktop it pictures, done by Windows' compositor.
+
+Nothing waits for an animation, an interrupted one continues from where it is, and all of them are off when Windows' animation effects are off.
+
+## Staying in front or leaving
+
+The capture screen, settings, an enlarged result and the viewer close when another app comes to the front. The editor stays, on top, until its edits are saved or discarded. While the capture screen is open, Esc is registered as a global shortcut, so it works wherever the keyboard is; when Windows refuses the capture screen the keyboard, it joins the input of the app in front for a moment to get it.
 
 ## Only one copy runs
 
@@ -70,7 +82,10 @@ A second copy signals the first through the named event `Local\Snipper.Open` and
 | The exe is its own installer | One file to download, and the updater already replaces that file |
 | The uninstaller is a separate .NET Framework program | 18 KB, and works when Snipper.exe is damaged |
 | The interface is drawn by the processor | A graphics driver costs over 100 MB. Capturing, converting and encoding still use the GPU. |
-| The exe is not compressed | About 80 MB less memory, for a 176 MB download |
+| The exe is not compressed | About 80 MB less memory, for a 188 MB download |
+| Compiled ahead (ReadyToRun), except the Windows API projections | Nothing is compiled while being used, for 12 MB more |
+| Opts out of Windows' power throttling | Programs without a visible window are slowed down, and a shortcut should be answered at once. It does nothing while waiting. |
+| A hidden capture screen is built and discarded after starting | The first opening then finds its code loaded |
 | The GPU device is kept for 30 s | Opening again takes 50–70 ms instead of 230 ms |
 | Installs per user | No administrator rights, so updates need none either |
 | Updates are installed by the new exe | A running single-file exe reads parts of itself later, so it can't safely be replaced under itself |
@@ -81,7 +96,7 @@ A second copy signals the first through the named event `Local\Snipper.Open` and
 
 | File | What it holds |
 |---|---|
-| `Capture.cs` | `CaptureTarget` (screen, window or area), `Screenshot`, and `Capture`: Windows.Graphics.Capture, GPU conversion, reading pixels |
+| `Capture.cs` | `CaptureTarget` (screen, window or area), `Screenshot` (also the GDI copy of a screen), and `Capture`: Windows.Graphics.Capture, GPU conversion, reading pixels |
 | `Recorder.cs` | `Recorder.RecordAsync`, recording options and results, pacing, encoder settings, `PreciseTimer` |
 | `SystemSound.cs` | Loopback capture of what the PC plays, placed on the recording's clock |
 | `SharedDevice.cs` | The one GPU device, released 30 s after its last use |
@@ -94,14 +109,16 @@ A second copy signals the first through the named event `Local\Snipper.Open` and
 | `App.xaml` | Colours and control styles. Coloured text or background means clickable; grey text is a value. |
 | `App.xaml.cs` | Start, tray icon, opening windows, taking captures, update flow, quitting; toolbar `Options` and `Selection` |
 | `OverlayWindow` | Frozen capture screen, toolbar, selecting an area, window or screen |
-| `PillWindow` | Recording bar with Stop, and the result afterwards |
+| `PillWindow` | Recording bar with Stop, and the result afterwards, small or enlarged |
+| `EditorWindow` | Viewer and editor for a screenshot |
+| `Picture.cs` | A screenshot being edited: marks, crop, blur, undo, drawing it all |
 | `SettingsWindow` | Settings, version, updates, quit |
 | `SetupWindow` | Installing, choosing the shortcut, conflict check, priority consent |
 | `Settings.cs` | Settings file, and **Start with Windows** |
 | `Hotkey.cs` | Shortcut text format, registering, conflict detection; creating Start menu and desktop links |
 | `Island.cs` | The island and the edge it belongs to |
 | `Segmented.cs` | A row of choices with a sliding highlight |
-| `Frameless.cs` | Windows without the system title bar |
+| `Frameless.cs` | Windows without the system title bar; noticing that another app came to the front |
 | `Motion.cs` | All animations, and the spring they use |
 | `KeyHook.cs` | Low-level keyboard hook |
 | `Updater.cs` | Check, download, verify and install updates; replacing an exe safely |

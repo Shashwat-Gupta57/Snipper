@@ -5,6 +5,23 @@ using System.Windows.Shell;
 
 namespace Snipper.App;
 
+/// <summary>Snipper doesn't stay behind other apps.</summary>
+static class ClickedAway
+{
+    /// <summary>Calls back when another app comes to the front, but not before this window has been there.</summary>
+    public static void Watch(Window window, Action away)
+    {
+        void Left(object? sender, EventArgs e) => away();
+        window.Activated += (_, _) =>
+        {
+            Application.Current.Deactivated -= Left;
+            Application.Current.Deactivated += Left;
+        };
+        window.Closing += (_, _) => Application.Current.Deactivated -= Left;
+        window.Closed += (_, _) => Application.Current.Deactivated -= Left;
+    }
+}
+
 /// <summary>Takes away Windows' title bar. The top of the window still drags it, and corners and shadow stay.</summary>
 static class Frameless
 {

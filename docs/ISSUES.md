@@ -23,8 +23,14 @@
 | 17 | Occasional drop in distinct frames in tests | Unexplained, see [Testing](TESTING.md#still-open) | |
 | 18 | The release build reports two warnings | Old Node.js in two GitHub actions, and a Windows API check the code makes in a way the analyser doesn't recognise | |
 | 19 | While uninstalling, a Snipper running from another place is not closed | Only the installed copy is asked to quit | Quit it yourself |
-| 20 | The exe is 176 MB | Not compressed, to use less memory | |
-| 21 | The first opening after starting takes about 0.6 s, and 0.2 s after a rest | Code and graphics driver are loaded then | |
+| 20 | The exe is 188 MB | Not compressed, to use less memory | |
+| 21 | With **Mouse pointer in screenshots** on, opening after a pause is slower | The GPU device is needed for it | Turn it off |
+| 22 | Blur is not proof against someone who tries to calculate the text back | It keeps averages of 16-pixel squares or larger | Crop it away, or draw over it with a thick pen |
+| 23 | The original of an edited screenshot is kept | Edits are saved as a new file | Delete it |
+| 24 | Edits are lost if Snipper is quit, updated or killed while the editor is open | Not built | Press Done first |
+| 25 | While editing, a magnified picture is moved only with the mouse wheel | Dragging draws | |
+| 26 | Opening the editor runs at about 50–60 steps a second, the toolbar at 165 | The whole picture is drawn by the processor | |
+| 27 | The editor can't be captured | Hidden from captures, like the results | |
 
 ## Solved limits
 
@@ -32,11 +38,16 @@
 |---|---|
 | Not listed in Windows' installed apps, removed by hand | 1.3.0 |
 | Start menu entry broke if the exe was moved | 1.3.0 |
+| The first opening took about 0.6 s, and 0.2 s or more after a rest | 2.2.0 |
 
 ## Fixed
 
 | Bug | Cause | Fixed in | Found by |
 |---|---|---|---|
+| Esc did nothing when the capture screen did not have the keyboard | Keys go only to the app in front | 2.2.0 | A user |
+| Slow opening after a pause | The GPU device and driver were loaded again for the frozen picture, and Windows slows down hidden programs | 2.2.0 | A user |
+| Visible gaps in the toolbar's movement | Fading the dimming redrew the whole screen on every step, 19 ms each | 2.2.0 | A user |
+| A result that was only copied never closed by itself | Results without a file were treated like errors | 2.2.0 | Review |
 | About 300 MB of memory after use | Compressed exe, a full graphics driver for the toolbar, a new GPU device for every capture | 2.0.0 | A user |
 | The result bar stayed open after clicking Stop | It kept the keyboard focus and waited for it to leave | 2.0.0 | Test |
 | The recording bar appeared late | Preparing the recorder blocked the interface | 2.0.0 | Test |
