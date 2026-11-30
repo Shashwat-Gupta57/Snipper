@@ -43,7 +43,7 @@ sealed class SpringEase : EasingFunctionBase
 static class Motion
 {
     const double CapsuleWidth = 110, SmallScale = 0.6;
-    static readonly SpringEase Open = new(0.42, 0.28), Glide = new(0.36, 0.14), Shut = new(0.26, 0), Bounce = new(0.34, 0.34);
+    static readonly SpringEase Open = new(0.42, 0.28), Glide = new(0.36, 0.14), Shut = new(0.26, 0), Bounce = new(0.32, 0.34);
     static readonly IEasingFunction Smooth = Frozen(new QuinticEase { EasingMode = EasingMode.EaseOut });
     static readonly IEasingFunction Leave = Frozen(new CubicEase { EasingMode = EasingMode.EaseIn });
 
@@ -75,7 +75,7 @@ static class Motion
         Scale(scale, SmallScale, 1, Open);
         Width(island, CapsuleWidth, island.ActualWidth, Open, delay: 60);
         island.Child.Opacity = 1;
-        Pop(items, delay: 110, fromCentre: true);
+        Pop(items, delay: 100, fromCentre: true);
     }
 
     /// <summary>
@@ -136,14 +136,14 @@ static class Motion
         for (int i = 0; i < visible.Count; i++)
         {
             var item = visible[i];
-            int wait = delay + (int)(22 * (fromCentre ? 1.4 * Math.Abs(i - (visible.Count - 1) / 2.0) : i));
+            int wait = delay + (int)(18 * (fromCentre ? 1.4 * Math.Abs(i - (visible.Count - 1) / 2.0) : i));
             var scale = ScaleOf(item);
             scale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
             scale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
             scale.ScaleX = scale.ScaleY = 1;
             Scale(scale, 0.3, 1, Bounce, wait);
             item.Opacity = 0; // until its turn
-            var appear = To(0, 1, 130, Smooth, wait);
+            var appear = To(0, 1, 110, Smooth, wait);
             appear.Completed += (_, _) =>
             {
                 // Back to normal, or a disabled button could not look disabled.
@@ -199,7 +199,7 @@ static class Motion
         width.Completed += (_, _) => { if (!show && !stillWanted()) content.Visibility = Visibility.Collapsed; };
         clip.BeginAnimation(FrameworkElement.WidthProperty, width);
         content.BeginAnimation(UIElement.OpacityProperty, To(null, show ? 1 : 0, show ? 60 : 120, Smooth));
-        if (show) Pop(content.Children.OfType<FrameworkElement>(), delay: 50);
+        if (show) Pop(content.Children.OfType<FrameworkElement>(), delay: 40);
     }
 
     /// <summary>Moves a highlight from one window to the next.</summary>

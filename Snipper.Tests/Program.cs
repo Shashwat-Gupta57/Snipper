@@ -67,7 +67,7 @@ static class Program
 
         yield return ("motion: springs start at 0, settle at 1 and overshoot only with bounce", () =>
         {
-            foreach (var (seconds, bounce) in new[] { (0.42, 0.28), (0.36, 0.14), (0.26, 0.0), (0.34, 0.34) })
+            foreach (var (seconds, bounce) in new[] { (0.42, 0.28), (0.36, 0.14), (0.26, 0.0), (0.32, 0.34) })
             {
                 var e = new Snipper.App.SpringEase(seconds, bounce);
                 double peak = Enumerable.Range(0, 1001).Max(i => e.Ease(i / 1000.0)), least = Enumerable.Range(0, 1001).Min(i => e.Ease(i / 1000.0));
