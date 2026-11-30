@@ -1,18 +1,21 @@
 <Window x:Class="Snipper.App.SetupWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Snipper.App"
         Title="Snipper shortcut" Width="460" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterScreen"
-        Background="{StaticResource Panel}" Foreground="{StaticResource Text}" FontFamily="Segoe UI Variable Text, Segoe UI" UseLayoutRounding="True">
+        Background="{StaticResource Page}" Foreground="{StaticResource Text}" FontFamily="Segoe UI Variable Text, Segoe UI" UseLayoutRounding="True">
     <StackPanel Margin="24">
         <TextBlock x:Name="Heading" Text="Choose your shortcut" FontSize="20" FontWeight="SemiBold" />
         <TextBlock x:Name="InstallText" FontSize="13" TextWrapping="Wrap" Margin="0,6,0,14" Visibility="Collapsed" />
         <TextBlock Margin="0,6,0,16" FontSize="13" TextWrapping="Wrap"
                    Text="Press it anywhere to take a screenshot or record. While it is in use, other apps won't receive it." />
-        <StackPanel x:Name="Choices" Orientation="Horizontal" Margin="-2,0,0,0">
-            <RadioButton x:Name="F6Choice" Content="F6" AutomationProperties.Name="F6" />
-            <RadioButton x:Name="AltShiftSChoice" Content="Alt+Shift+S" AutomationProperties.Name="Alt+Shift+S" />
-            <RadioButton x:Name="CustomChoice" Content="Custom" AutomationProperties.Name="Custom shortcut" />
+        <local:Segmented>
+        <StackPanel x:Name="Choices" Orientation="Horizontal">
+            <RadioButton x:Name="F6Choice" Style="{StaticResource Segment}" Content="F6" AutomationProperties.Name="F6" />
+            <RadioButton x:Name="AltShiftSChoice" Style="{StaticResource Segment}" Content="Alt+Shift+S" AutomationProperties.Name="Alt+Shift+S" />
+            <RadioButton x:Name="CustomChoice" Style="{StaticResource Segment}" Content="Custom" AutomationProperties.Name="Custom shortcut" />
         </StackPanel>
+        </local:Segmented>
         <TextBlock x:Name="Status" FontSize="13" TextWrapping="Wrap" Margin="0,16,0,0" MinHeight="36" AutomationProperties.LiveSetting="Assertive" />
         <CheckBox x:Name="Priority" Margin="0,10,0,0" FontSize="13" Foreground="{StaticResource Text}" Visibility="Collapsed"
                   VerticalContentAlignment="Center" AutomationProperties.Name="Give Snipper priority">
@@ -21,9 +24,9 @@
         <CheckBox x:Name="Desktop" Content="Add a desktop shortcut" Margin="0,14,0,0" FontSize="13" Foreground="{StaticResource Text}"
                   VerticalContentAlignment="Center" Visibility="Collapsed" />
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,-2,0">
-            <Button Content="Cancel" Click="OnCancel" AutomationProperties.Name="Cancel" />
-            <Border Background="{StaticResource Line}" CornerRadius="5" Margin="6,0,2,0">
-                <Button x:Name="SaveButton" Content="Save shortcut" Margin="0" Click="OnSave" AutomationProperties.Name="Save shortcut" />
+            <Button Content="Cancel" Style="{StaticResource Plain}" Click="OnCancel" AutomationProperties.Name="Cancel" />
+            <Border Margin="6,0,2,0">
+                <Button x:Name="SaveButton" Style="{StaticResource Filled}" Content="Save shortcut" Margin="0" Click="OnSave" AutomationProperties.Name="Save shortcut" />
             </Border>
         </StackPanel>
     </StackPanel>
