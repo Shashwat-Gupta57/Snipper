@@ -1,0 +1,173 @@
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using Snipper.Core;
+
+namespace Snipper.App;
+
+/// <summary>Covers one monitor with its frozen picture; the user picks what to capture on it.</summary>
+public partial class OverlayWindow : Window
+{
+    readonly DesktopItem monitor;
+    readonly BitmapSource frozen;
+    readonly List<DesktopItem> windows;
+    (int X, int Y)? dragStart;
+    Int32Rect? highlight; // physical desktop pixels
+    nint hoverWindow;
+
+    public event Action? Cancelled;
+    public event Action? SettingsRequested;
+    public event Action<Selection>? Selected;
+    public bool HasToolbar { get; }
+
+    public OverlayWindow(DesktopItem monitor, BitmapSource frozen, List<DesktopItem> windows, bool hasToolbar)
+    {
+        (this.monitor, this.frozen, this.windows, HasToolbar) = (monitor, frozen, windows, hasToolbar);
+        InitializeComponent();
+        Frozen.Source = frozen;
+        Toolbar.Visibility = hasToolbar ? Visibility.Visible : Visibility.Collapsed;
+
+        (Options.Video ? VideoButton : PhotoButton).IsChecked = true;
+        (Options.Shape switch { Shape.Window => WindowButton, Shape.Screen => ScreenButton, _ => AreaButton }).IsChecked = true;
+        foreach (var b in Durations.Children.OfType<RadioButton>())
+            b.IsChecked = (string)b.Tag == Options.Seconds.ToString();
+        // Not Click: screen readers select radio buttons without clicking them.
+        Bar.AddHandler(System.Windows.Controls.Primitives.ToggleButton.CheckedEvent, new RoutedEventHandler(OnOption));
+        ApplyOptions();
+
+        SourceInitialized += (_, _) => Place();
+        // Landing on a monitor with another scale makes WPF resize the window, so put it back.
+        DpiChanged += (_, _) => Dispatcher.BeginInvoke(Place);
+        SizeChanged += (_, _) => Draw();
+        Bar.MouseLeftButtonDown += (_, e) => e.Handled = true;
+        KeyDown += (_, e) => { if (e.Key == Key.Escape) Cancelled?.Invoke(); };
+        MouseLeftButtonDown += OnDown;
+        MouseMove += (_, e) => Track(e);
+        MouseLeave += (_, _) => { if (dragStart is null) { highlight = null; Draw(); } };
+        MouseLeftButtonUp += OnUp;
+        LostMouseCapture += (_, _) => dragStart = null; // e.g. Alt+Tab mid-drag
+    }
+
+    void Place()
+    {
+        var b = monitor.Bounds;
+        SetWindowPos(new WindowInteropHelper(this).Handle, -1, b.X, b.Y, b.Width, b.Height, 0x0010 /* no activate */);
+    }
+
+    void OnOption(object sender, RoutedEventArgs e)
+    {
+        Options.Video = VideoButton.IsChecked == true;
+        Options.Shape = WindowButton.IsChecked == true ? Shape.Window : ScreenButton.IsChecked == true ? Shape.Screen : Shape.Area;
+        if (Durations.Children.OfType<RadioButton>().FirstOrDefault(b => b.IsChecked == true) is { } chosen)
+            Options.Seconds = int.Parse((string)chosen.Tag);
+        ApplyOptions();
+    }
+
+    void ApplyOptions()
+    {
+        Durations.Visibility = Options.Video ? Visibility.Visible : Visibility.Collapsed;
+        Hint.Text = (Options.Shape, Options.Video) switch
+        {
+            (Shape.Area, false) => "Drag to select an area",
+            (Shape.Area, true) => "Drag to select an area. Recording starts when you let go.",
+            (Shape.Window, false) => "Click a window",
+            (Shape.Window, true) => "Click a window to start recording it",
+            (_, false) => "Click anywhere to capture this screen",
+            (_, true) => "Click anywhere to start recording this screen",
+        };
+        highlight = null;
+        Draw();
+    }
+
+    void OnSettings(object sender, RoutedEventArgs e) => SettingsRequested?.Invoke();
+
+    void OnCancel(object sender, RoutedEventArgs e) => Cancelled?.Invoke();
+
+    void OnDown(object sender, MouseButtonEventArgs e)
+    {
+        if (Options.Shape != Shape.Area) return;
+        dragStart = Position(e);
+        CaptureMouse();
+        Track(e);
+    }
+
+    void OnUp(object sender, MouseButtonEventArgs e)
+    {
+        Track(e);
+        // Releasing capture raises another MouseMove, which would reset these.
+        var (dragged, picked) = (dragStart is not null, highlight);
+        dragStart = null;
+        ReleaseMouseCapture();
+        var b = monitor.Bounds;
+        switch (Options.Shape)
+        {
+            case Shape.Area when dragged && picked is { } h:
+                // A stray click is not a selection.
+                if (h.Width >= 5 && h.Height >= 5)
+                    Selected?.Invoke(new(monitor, frozen, new Int32Rect(h.X - b.X, h.Y - b.Y, h.Width, h.Height), null));
+                else { highlight = null; Draw(); }
+                break;
+            case Shape.Window when picked is not null:
+                Selected?.Invoke(new(monitor, frozen, null, hoverWindow));
+                break;
+            case Shape.Screen when picked is not null:
+                Selected?.Invoke(new(monitor, frozen, null, null));
+                break;
+        }
+    }
+
+    void Track(MouseEventArgs e)
+    {
+        var (x, y) = Position(e);
+        highlight = null;
+        if (dragStart is { } s)
+            highlight = new(Math.Min(s.X, x), Math.Min(s.Y, y), Math.Abs(x - s.X) + 1, Math.Abs(y - s.Y) + 1);
+        else if (Bar.IsMouseOver)
+            { }
+        else if (Options.Shape == Shape.Screen)
+            highlight = monitor.Bounds;
+        else if (Options.Shape == Shape.Window && windows.FirstOrDefault(w => w.Contains(x, y)) is { } hit)
+            (highlight, hoverWindow) = (hit.Bounds, hit.Handle);
+        Cursor = Options.Shape == Shape.Area ? Cursors.Cross : Cursors.Hand;
+        Draw();
+    }
+
+    /// <summary>Where the event happened, in desktop pixels. Asking for the cursor instead can give a stale position.</summary>
+    (int X, int Y) Position(MouseEventArgs e)
+    {
+        var p = PointToScreen(e.GetPosition(this));
+        var b = monitor.Bounds;
+        return (Math.Clamp((int)Math.Round(p.X), b.X, b.X + b.Width - 1), Math.Clamp((int)Math.Round(p.Y), b.Y, b.Y + b.Height - 1));
+    }
+
+    void Draw()
+    {
+        var all = new Rect(0, 0, ActualWidth, ActualHeight);
+        var hole = Rect.Empty;
+        if (highlight is { } h)
+        {
+            double scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
+            hole = new Rect((h.X - monitor.Bounds.X) / scale, (h.Y - monitor.Bounds.Y) / scale, h.Width / scale, h.Height / scale);
+            hole.Intersect(all);
+        }
+        bool show = !hole.IsEmpty;
+        Dim.Data = show
+            ? new CombinedGeometry(GeometryCombineMode.Exclude, new RectangleGeometry(all), new RectangleGeometry(hole))
+            : new RectangleGeometry(all);
+        Outline.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        SizeTag.Visibility = show && Options.Shape == Shape.Area ? Visibility.Visible : Visibility.Collapsed;
+        if (!show) return;
+        Canvas.SetLeft(Outline, hole.X);
+        Canvas.SetTop(Outline, hole.Y);
+        (Outline.Width, Outline.Height) = (hole.Width, hole.Height);
+        SizeText.Text = $"{highlight!.Value.Width} × {highlight.Value.Height}";
+        Canvas.SetLeft(SizeTag, hole.X);
+        Canvas.SetTop(SizeTag, hole.Y > 32 ? hole.Y - 30 : hole.Y + 6);
+    }
+
+    [DllImport("user32")] static extern bool SetWindowPos(nint hwnd, nint after, int x, int y, int w, int h, uint flags);
+}
