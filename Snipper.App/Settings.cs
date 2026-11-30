@@ -16,6 +16,7 @@ public sealed class Settings
 
     public static Settings Current { get; } = Load();
 
+    public Edge Edge { get; set; }
     public int Fps { get; set; } = 60;
     public VideoCodec Codec { get; set; }
     public VideoQuality Quality { get; set; } = VideoQuality.High;

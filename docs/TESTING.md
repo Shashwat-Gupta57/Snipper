@@ -110,7 +110,9 @@ Filmed from the screen about 80 times a second, in a separate copy.
 
 The faster icons of 2.0.1 were filmed the same way, in both modes: nothing is cut off. Only the spring test was rerun.
 
-2.1.0: every choice and switch in the new settings is saved, back returns to the toolbar or just closes, the check box and both windows were looked at. Only the motion, update and shortcut tests were rerun. **Not tested:** dragging the windows by their top, and screens too low for the settings window, where it scrolls.
+Positions (2.1.0): on each of the four edges, opening, both modes, rapid switching, leaving, the recording bar, its result and leaving again were run and looked at. An unknown position in the settings file falls back to all defaults. Only the motion, update, shortcut and screenshot tests were rerun. **Not tested:** a taskbar that is always visible or on another edge, screens too low for the vertical toolbar (about 660 units), several screens.
+
+2.1.0: every choice and switch in the new settings is saved, back returns to the toolbar or just closes, the check box and both windows were looked at. **Not tested:** dragging the windows by their top, and screens too low for the settings window, where it scrolls.
 
 The install and uninstall cases were repeated on 2.0.0 code before the memory work and passed. **Not tested:** the motion on 4K screens or slow processors, where drawing by the processor costs more.
 

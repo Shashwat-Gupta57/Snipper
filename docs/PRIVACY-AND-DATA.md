@@ -1,6 +1,6 @@
 # Privacy and data
 
-Everything Snipper reads, keeps, writes or sends. Describes version 2.0.0.
+Everything Snipper reads, keeps, writes or sends. Describes version 2.1.0. Memory was measured on 2.0.0.
 
 **In short:** no account, no analytics, no telemetry, no log files and no crash reports. Captures are written only to your computer. The only server Snipper contacts is GitHub, for updates.
 
@@ -52,6 +52,7 @@ File names contain the date and time only. Snipper adds no name, computer name o
 
 | Key | Values | Default |
 |---|---|---|
+| `Edge` | `Top`, `Bottom`, `Left`, `Right` | `Top` |
 | `Fps` | 30, 60, 120 | 60 |
 | `Codec` | `H264`, `H265` | `H264` |
 | `Quality` | `Low`, `Medium`, `High` | `High` |
