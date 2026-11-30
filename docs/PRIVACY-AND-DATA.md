@@ -1,0 +1,105 @@
+# Privacy and data
+
+Everything Snipper reads, keeps, writes or sends. Describes version 1.2.0.
+
+**In short:** no account, no analytics, no telemetry, no log files and no crash reports. Captures are written only to your computer. The only server Snipper contacts is GitHub, for updates.
+
+## What it captures
+
+| What | When | Where it goes |
+|---|---|---|
+| A still picture of **every** screen | Each time the capture screen opens, so it can be shown frozen | Memory only. The part you select is kept; the rest is discarded when the capture screen closes. During a recording it stays in memory until the recording ends. |
+| Window titles and positions | Each time the capture screen opens, so a window can be picked | Memory only |
+| Screen, window or area video | Only while you record | The video file |
+| Everything the computer is playing | Only while you record with **Computer sound** on | The video file. This includes calls and notifications, not only the recorded window. |
+| Microphone | Never | |
+| Camera | Never | |
+
+Snipper hides its recording bar from captures. It can't record protected video such as many streaming services; that usually appears black.
+
+## Keyboard
+
+- **Normal mode:** Windows tells Snipper only when its own shortcut is pressed. It sees no other keys.
+- **Priority mode** (you tick *Give Snipper priority*): Snipper uses a low-level keyboard hook, which sees **every** key press on the computer. Each press is compared with the shortcut and passed on. Key presses are never stored, written or sent. The code is [KeyHook.cs](../Snipper.App/KeyHook.cs).
+- **While the shortcut window is open** the same hook runs, so it can tell which key you pressed. It keeps a key from other apps only while that window is in front.
+
+## Clipboard
+
+Snipper writes to the clipboard when a capture is set to *Copy* or *Copy and save*: an image for screenshots, a file reference for videos. It never reads the clipboard.
+
+## Files it writes
+
+| Location | Contents | Removed |
+|---|---|---|
+| `Pictures\Snipper\Snip <date time>.png` | Screenshots. Folder can be changed. | Never by Snipper |
+| `Videos\Snipper\Recording <date time>.mp4` | Recordings. Folder can be changed. | Never by Snipper, except a failed recording that holds nothing |
+| `%TEMP%\Snipper\Recording *.mp4` | Videos set to *Copy* only, so there is a file to paste | At the next start after they are a day old |
+| `%APPDATA%\Snipper\settings.json` | The settings window's choices, including the two folder paths | Never by Snipper |
+| `%APPDATA%\Snipper\shortcut.txt` | The shortcut, and `priority` on a second line if chosen | Never by Snipper |
+| `%LOCALAPPDATA%\Snipper\update\Snipper.exe` | A downloaded update | 10 seconds after the new version starts |
+| `Snipper.exe.old`, next to the exe | The previous version, during an update | 10 seconds after the new version starts |
+| `Snipper.exe.probe`, next to the exe | Empty file, to check that the folder can be written | Immediately |
+| `%TEMP%\.net\Snipper\<id>\` | Five native Windows UI libraries the .NET runtime unpacks from the exe, about 8 MB per version | Never by Snipper. Old versions' folders can be deleted. |
+| Start menu `Programs\Snipper.lnk` | Start menu entry, added on first start | Never by Snipper. If you delete it, it is not added again. |
+
+**Cloud folders:** if your Pictures or Videos folder is synchronised, for example by OneDrive, captures saved there are uploaded by that service. Change the folder in settings to avoid this.
+
+File names contain the date and time only. Snipper adds no name, computer name or location to captures.
+
+### settings.json
+
+| Key | Values | Default |
+|---|---|---|
+| `Fps` | 30, 60, 120 | 60 |
+| `Codec` | `H264`, `H265` | `H264` |
+| `Quality` | `Low`, `Medium`, `High` | `High` |
+| `Sound` | true, false | true |
+| `VideoPointer` | true, false | true |
+| `ScreenshotPointer` | true, false | false |
+| `AfterScreenshot` | `Save`, `Copy`, `CopyAndSave` | `CopyAndSave` |
+| `AfterVideo` | `Save`, `Copy`, `CopyAndSave` | `Save` |
+| `ScreenshotFolder`, `VideoFolder` | paths | `Pictures\Snipper`, `Videos\Snipper` |
+
+A file that can't be read is ignored and the defaults are used. The toolbar's last choices (picture or video, shape, duration) are kept in memory until Snipper exits.
+
+## Registry
+
+| Value | When |
+|---|---|
+| `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\Snipper` | Only while **Start with Windows** is on. Holds the exe's path. |
+
+Nothing else is written, and nothing needs administrator rights.
+
+## Network
+
+| Request | When | What GitHub learns |
+|---|---|---|
+| `GET api.github.com/repos/Shashwat-Gupta57/Snipper/releases/latest` | At start, every 12 hours, and when you press *Check for updates* | Your IP address, and the word `Snipper` as the client name |
+| `GET github.com/Shashwat-Gupta57/Snipper/releases/download/...` | Only when you choose to update. GitHub redirects this to its own file servers. | The same |
+
+There is currently no setting to turn off the update check. A firewall can block it; Snipper works without it.
+
+## Memory
+
+| What | Size | Source |
+|---|---|---|
+| Whole app, capture screen just opened | 266 MB private memory | Measured once, 1920×1200, before 1.2.0 |
+| Test program while recording 1920×1200 at 60 fps for 20 s | 231–387 MB at 5 s, depending on the build; then +28 MB at most, with no steady growth | Measured, several runs. Includes drawing the test animation. |
+| Frozen picture of each screen | width × height × 4 bytes: 9.2 MB at 1920×1200, 33 MB at 4K | Calculated |
+| Video frames waiting for the encoder | up to *fps ÷ 4* (at least 8) × width × height × 1.5 bytes, plus those being encoded: 52 MB at 1920×1200 60 fps, 187 MB at 4K 60 fps. GPU memory. | Calculated |
+| Frames held for Windows capture | 3 × width × height × 4 bytes of GPU memory while capturing | Calculated |
+| Sound buffer | 1.9 MB (10 s) while recording with sound | Calculated |
+
+Video frames go to the encoder, then to disk. A recording's length does not increase memory use in the 20 s tests; longer recordings have not been measured.
+
+## Disk use while recording
+
+Target bit rate is `width × height × fps ÷ d` bits per second, where *d* is 8 for High, 14 for Medium and 24 for Low. H.265 uses 60% of that. The minimum before that 60% is 4, 2.3 and 1.3 Mbit/s. Sound adds 192 kbit/s.
+
+At 1920×1200, 60 fps, H.264, High that is 17 Mbit/s, or up to about 130 MB per minute. Still pictures come out much smaller.
+
+## Removing Snipper
+
+1. Turn off **Start with Windows**, then press **Quit Snipper**, both in settings.
+2. Delete `Snipper.exe`, `Programs\Snipper.lnk`, and the `Snipper` folders in `%APPDATA%`, `%LOCALAPPDATA%` and `%TEMP%`, and `%TEMP%\.net\Snipper`.
+3. Keep or delete your captures.
