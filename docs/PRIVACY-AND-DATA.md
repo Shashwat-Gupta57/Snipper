@@ -69,7 +69,7 @@ A file that can't be read is ignored and the defaults are used. The toolbar's la
 
 | Value | When |
 |---|---|
-| `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\Snipper` | Only while **Start with Windows** is on. Holds the exe's path. |
+| `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\Snipper` | Only while **Start with Windows** is on, which it is after installing unless you untick it. Holds the exe's path. |
 | `HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\Snipper` | While installed. Name, version, publisher, size, and the paths of the program and uninstaller. |
 
 Nothing else is written, and nothing needs administrator rights.

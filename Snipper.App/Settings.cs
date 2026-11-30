@@ -50,7 +50,6 @@ static class Autostart
 {
     const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run", Name = "Snipper";
     public const string Argument = "--background";
-    static string Command => $"\"{Environment.ProcessPath}\" {Argument}";
 
     public static bool Enabled
     {
@@ -59,12 +58,14 @@ static class Autostart
             using var key = Registry.CurrentUser.OpenSubKey(RunKey);
             return key?.GetValue(Name) is not null;
         }
-        set
-        {
-            using var key = Registry.CurrentUser.CreateSubKey(RunKey);
-            if (value) key.SetValue(Name, Command);
-            else key.DeleteValue(Name, throwOnMissingValue: false);
-        }
+        set => Set(value, Environment.ProcessPath!);
+    }
+
+    public static void Set(bool enabled, string exe)
+    {
+        using var key = Registry.CurrentUser.CreateSubKey(RunKey);
+        if (enabled) key.SetValue(Name, $"\"{exe}\" {Argument}");
+        else key.DeleteValue(Name, throwOnMissingValue: false);
     }
 
     /// <summary>Follows the exe when it has been moved.</summary>

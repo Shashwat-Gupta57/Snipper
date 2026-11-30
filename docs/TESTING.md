@@ -114,7 +114,7 @@ Positions (2.1.0): on each of the four edges, opening, both modes, rapid switchi
 
 2.1.0: every choice and switch in the new settings is saved, back returns to the toolbar or just closes, the check box and both windows were looked at. **Not tested:** dragging the windows by their top, and screens too low for the settings window, where it scrolls.
 
-The install and uninstall cases were repeated on 2.0.0 code before the memory work and passed. **Not tested:** the motion on 4K screens or slow processors, where drawing by the processor costs more.
+The install and uninstall cases were repeated on 2.1.1 code and passed, with three more: **Start with Windows** is ticked by default and starts the installed copy; an upgrade keeps it off when it was switched off; unticked, nothing is added. Uninstalling removes it. An actual sign-in to Windows was not tried. **Not tested:** the motion on 4K screens or slow processors, where drawing by the processor costs more.
 
 ## Failures### Still open
 

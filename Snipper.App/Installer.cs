@@ -31,12 +31,14 @@ static class Installer
         File.Exists(Exe) && Version.TryParse(FileVersionInfo.GetVersionInfo(Exe).FileVersion, out var v) ? Updater.Three(v) : null;
 
     /// <summary>Copies this exe into place. Links are only made the first time, so deleted ones stay deleted.</summary>
-    public static void Install(bool firstTime, bool desktop)
+    /// <param name="autostart">Null leaves it as it is, when a newer version replaces an older one.</param>
+    public static void Install(bool firstTime, bool desktop, bool? autostart)
     {
         Directory.CreateDirectory(Folder);
         Updater.Replace(Environment.ProcessPath!, Exe);
         Register();
         if (firstTime) Shortcuts.Create(Environment.SpecialFolder.Programs, Exe);
+        if (autostart is { } on) Autostart.Set(on, Exe);
         if (desktop) Shortcuts.Create(Environment.SpecialFolder.DesktopDirectory, Exe);
     }
 

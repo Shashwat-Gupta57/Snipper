@@ -24,6 +24,7 @@ public partial class SetupWindow : Window
     public string SavedName { get; private set; } = "";
 
     public bool WantsDesktop => Desktop.IsChecked == true;
+    public bool WantsAutostart => StartWithWindows.IsChecked == true;
 
     internal SetupWindow(Hotkey? current, bool priority, HotkeyListener listener, bool install)
     {
@@ -43,7 +44,7 @@ public partial class SetupWindow : Window
             Title = "Install Snipper";
             Heading.Text = "Install Snipper";
             InstallText.Text = $"Installs for you only, in {Installer.Folder}. You can remove it in Windows Settings at any time. First, choose the shortcut that opens it.";
-            InstallText.Visibility = Desktop.Visibility = Visibility.Visible;
+            InstallText.Visibility = StartWithWindows.Visibility = Desktop.Visibility = Visibility.Visible;
             SaveButton.Content = "Install";
             System.Windows.Automation.AutomationProperties.SetName(SaveButton, "Install");
         }        // A hook, because key events never reach us for keys that Windows or another app has taken.
