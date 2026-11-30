@@ -2,6 +2,10 @@
 
 Only versions from 1.2.0 on are published as releases. Earlier ones were local builds.
 
+## 2.0.1 (not released yet)
+
+- Icons start appearing earlier, follow each other faster and settle sooner
+
 ## 2.0.0 (2026-11-30)
 
 - New look and motion: an island that drops from the top, opens, changes width and leaves with spring animations; icons that pop in; a highlight that glides between windows

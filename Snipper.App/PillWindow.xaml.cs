@@ -92,7 +92,7 @@ public partial class PillWindow : Window
             Island.Width = double.NaN;
             Island.UpdateLayout();
             Motion.Width(Island, width, Island.ActualWidth);
-            Motion.Pop(Shown, delay: 60, fromCentre: true);
+            Motion.Pop(Shown, delay: 50, fromCentre: true);
         }
 
         // Errors stay until read.

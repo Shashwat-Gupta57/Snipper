@@ -108,7 +108,9 @@ Filmed from the screen about 80 times a second, in a separate copy.
 | Opening 40 times with a testing tool attached | Memory up to 565 MB. The tool keeps closed windows alive; without it memory stays flat. |
 | Steps while opening, drawn by the processor and by the GPU | about 15 ms and 13 ms on average, at 1920×1200 |
 
-The install and uninstall cases below were repeated on 2.0.0 code before the memory work and passed. **Not tested:** the motion on 4K screens or slow processors, where drawing by the processor costs more.
+The faster icons of 2.0.1 were filmed the same way, in both modes: nothing is cut off. Only the spring test was rerun.
+
+The install and uninstall cases were repeated on 2.0.0 code before the memory work and passed. **Not tested:** the motion on 4K screens or slow processors, where drawing by the processor costs more.
 
 ## Failures### Still open
 
@@ -135,6 +137,7 @@ The install and uninstall cases below were repeated on 2.0.0 code before the mem
 
 - An interface test typed keys into another open window. Later tests send keys only to Snipper.
 - Clean-up closed a copy of Snipper that was in use and deleted its saved shortcut. Later tests use a separate copy with its own name, settings and folders.
+- Memory was misread twice: first as having no problem, because it levelled off, and then memory that a testing tool kept alive was taken for a leak in Snipper.
 - The early sound test checked only *when* sound was recorded, so it passed while the sound was broken. The continuity test was written to fail on that bug first.
 
 ## Never tested
