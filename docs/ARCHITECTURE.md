@@ -43,7 +43,7 @@ Some laptops turn F6 into Win+Shift+S before Windows sees it. No list of registe
 
 ## Motion
 
-The toolbar, the recording bar and the results are one black island. It drops from the top edge as a small capsule and springs open, its items pop in from the centre, and it leaves by closing to a capsule and slipping over the edge. Changing between screenshot and video, and from recording to result, changes its width.
+The toolbar, the recording bar and the results are one black island. It comes in over the chosen edge as a small capsule and springs open, its items pop in from the centre, and it leaves by closing to a capsule and slipping over the edge. Changing between screenshot and video, and from recording to result, changes its length. On the left and right it is vertical and shows icons only; the names are in the tooltips. The recording bar and results keep off the taskbar, the toolbar covers it.
 
 Springs are described by duration and bounce, after Apple's session *Animate with springs* (WWDC23). Apple does not publish the Dynamic Island's own values; these were tuned by looking at recorded frames. Nothing waits for an animation, an interrupted one continues from where it is, and all of them are off when Windows' animation effects are off.
 
@@ -99,6 +99,7 @@ A second copy signals the first through the named event `Local\Snipper.Open` and
 | `SetupWindow` | Installing, choosing the shortcut, conflict check, priority consent |
 | `Settings.cs` | Settings file, and **Start with Windows** |
 | `Hotkey.cs` | Shortcut text format, registering, conflict detection; creating Start menu and desktop links |
+| `Island.cs` | The island and the edge it belongs to |
 | `Segmented.cs` | A row of choices with a sliding highlight |
 | `Frameless.cs` | Windows without the system title bar |
 | `Motion.cs` | All animations, and the spring they use |

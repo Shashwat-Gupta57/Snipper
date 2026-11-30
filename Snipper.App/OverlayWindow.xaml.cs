@@ -1,10 +1,12 @@
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Shapes;
 using Snipper.Core;
 
 namespace Snipper.App;
@@ -34,6 +36,7 @@ public partial class OverlayWindow : Window
         Outline.Data = hole;
         Toolbar.Visibility = hasToolbar ? Visibility.Visible : Visibility.Collapsed;
 
+        Arrange();
         (Options.Video ? VideoButton : PhotoButton).IsChecked = true;
         (Options.Shape switch { Shape.Window => WindowButton, Shape.Screen => ScreenButton, _ => AreaButton }).IsChecked = true;
         foreach (var b in Durations.Children.OfType<RadioButton>())
@@ -44,7 +47,7 @@ public partial class OverlayWindow : Window
 
         if (!Options.Video)
         {
-            DurationsClip.Width = 0;
+            DurationsClip.SetValue(Bar.LengthProperty, 0.0);
             Durations.Visibility = Visibility.Collapsed;
             Durations.Opacity = 0;
         }
@@ -70,8 +73,41 @@ public partial class OverlayWindow : Window
         LostMouseCapture += (_, _) => dragStart = null; // e.g. Alt+Tab mid-drag
     }
 
-    void Place()
+    /// <summary>For the chosen edge: which way the toolbar runs, and on which side of it the hint is.</summary>
+    void Arrange()
     {
+        Bar.Attach(Toolbar);
+        Bar.HorizontalAlignment = HorizontalAlignment.Center;
+        Bar.VerticalAlignment = VerticalAlignment.Center;
+        Toolbar.Orientation = Bar.Vertical ? Orientation.Horizontal : Orientation.Vertical;
+        if (Bar.Far)
+        {
+            Toolbar.Children.Remove(Hint);
+            Toolbar.Children.Insert(0, Hint);
+        }
+        if (!Bar.Vertical) return;
+
+        Bar.Padding = new(6, 8, 6, 8);
+        Items.Orientation = Durations.Orientation = Orientation.Vertical;
+        Durations.HorizontalAlignment = HorizontalAlignment.Center;
+        Durations.VerticalAlignment = VerticalAlignment.Top;
+        foreach (var line in Items.Children.OfType<Rectangle>().Concat(Durations.Children.OfType<Rectangle>()))
+        {
+            (line.Width, line.Height) = (26, 1);
+            line.Margin = new(0, 6, 0, 6);
+        }
+        foreach (var button in Items.Children.OfType<ButtonBase>().Concat(Durations.Children.OfType<ButtonBase>())) button.Margin = new(0, 2, 0, 2);
+        // Only icons, or it would be as wide as its longest word. The names are in the tooltips.
+        foreach (var button in new[] { AreaButton, WindowButton, ScreenButton })
+        {
+            var parts = ((StackPanel)button.Content).Children;
+            ((FrameworkElement)parts[0]).Margin = new(0);
+            parts[1].Visibility = Visibility.Collapsed;
+        }
+        UntilStopped.Content = new TextBlock { Text = "∞", FontSize = 18, LineHeight = 18, LineStackingStrategy = LineStackingStrategy.BlockLineHeight };
+    }
+
+    void Place()    {
         var b = monitor.Bounds;
         SetWindowPos(new WindowInteropHelper(this).Handle, -1, b.X, b.Y, b.Width, b.Height, 0x0010 /* no activate */);
     }
@@ -82,9 +118,8 @@ public partial class OverlayWindow : Window
         Options.Video = VideoButton.IsChecked == true;
         if (wasVideo != Options.Video)
         {
-            Bar.BeginAnimation(WidthProperty, null); // still opening: follow the content from here
-            Bar.Width = double.NaN;
-            Motion.Reveal(DurationsClip, Durations, Options.Video, () => Options.Video);
+            Motion.Follow(Bar); // it may still be opening
+            Motion.Reveal(Bar, DurationsClip, Durations, Options.Video, () => Options.Video);
         }
         Options.Shape = WindowButton.IsChecked == true ? Shape.Window : ScreenButton.IsChecked == true ? Shape.Screen : Shape.Area;
         if (Durations.Children.OfType<RadioButton>().FirstOrDefault(b => b.IsChecked == true) is { } chosen)

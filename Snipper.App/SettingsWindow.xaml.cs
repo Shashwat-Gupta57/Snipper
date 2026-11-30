@@ -27,6 +27,10 @@ public partial class SettingsWindow : Window
         var s = Settings.Current;
         (string, After)[] after = [("Save", After.Save), ("Copy", After.Copy), ("Copy and save", After.CopyAndSave)];
 
+        Section("Appearance");
+        Choice("Position", [("Top", Edge.Top), ("Bottom", Edge.Bottom), ("Left", Edge.Left), ("Right", Edge.Right)], s.Edge, v => s.Edge = v,
+            "The edge of the screen Snipper appears from.");
+
         Section("Video");
         Choice("Frame rate", [.. Settings.FrameRates.Select(f => ($"{f} fps", f))], s.Fps, v => s.Fps = v);
         Choice("Codec", [("H.264", VideoCodec.H264), ("H.265", VideoCodec.H265)], s.Codec, v => s.Codec = v,

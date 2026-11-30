@@ -24,6 +24,13 @@ public static class Desktop
         return list;
     }
 
+    /// <summary>The part of a monitor that the taskbar leaves free.</summary>
+    public static Int32Rect WorkArea(DesktopItem monitor)
+    {
+        var info = new MONITORINFO { Size = Marshal.SizeOf<MONITORINFO>() };
+        return GetMonitorInfoW(monitor.Handle, ref info) ? info.Work.ToRect() : monitor.Bounds;
+    }
+
     /// <summary>Windows a user would recognise as open, topmost first.</summary>
     public static List<DesktopItem> Windows()
     {
@@ -73,10 +80,14 @@ public static class Desktop
     [StructLayout(LayoutKind.Sequential)]
     struct POINT { public int X, Y; }
 
+    [StructLayout(LayoutKind.Sequential)]
+    struct MONITORINFO { public int Size; public RECT Monitor, Work; public int Flags; }
+
     delegate bool MonitorProc(nint monitor, nint hdc, ref RECT r, nint data);
     delegate bool WindowProc(nint hwnd, nint data);
 
     [DllImport("user32")] static extern bool EnumDisplayMonitors(nint hdc, nint clip, MonitorProc proc, nint data);
+    [DllImport("user32")] static extern bool GetMonitorInfoW(nint monitor, ref MONITORINFO info);
     [DllImport("user32")] static extern bool EnumWindows(WindowProc proc, nint data);
     [DllImport("user32")] static extern bool IsWindowVisible(nint hwnd);
     [DllImport("user32")] static extern bool IsIconic(nint hwnd);

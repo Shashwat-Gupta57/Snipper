@@ -37,12 +37,12 @@ sealed class SpringEase : EasingFunctionBase
 }
 
 /// <summary>
-/// The movement of the island at the top of the screen. Nothing waits for it: controls work from the first frame.
+/// The movement of the island at the edge of the screen. Nothing waits for it: controls work from the first frame.
 /// With Windows' animation effects turned off, everything is simply there.
 /// </summary>
 static class Motion
 {
-    const double CapsuleWidth = 110, SmallScale = 0.6;
+    const double CapsuleLength = 110, SmallScale = 0.6;
     static readonly SpringEase Open = new(0.42, 0.28), Glide = new(0.36, 0.14), Shut = new(0.26, 0), Bounce = new(0.32, 0.34);
     static readonly IEasingFunction Smooth = Frozen(new QuinticEase { EasingMode = EasingMode.EaseOut });
     static readonly IEasingFunction Leave = Frozen(new CubicEase { EasingMode = EasingMode.EaseIn });
@@ -57,32 +57,34 @@ static class Motion
     static DoubleAnimation To(double? from, double to, SpringEase spring, int delay = 0) =>
         To(from, to, (int)spring.Length.TotalMilliseconds, spring, delay);
 
-    /// <summary>Puts the island out of sight above the screen, until <see cref="Drop"/>.</summary>
-    public static void BeforeDrop(Border island, params UIElement[] faded)
+    /// <summary>Puts the island out of sight beyond its edge, until <see cref="Drop"/>.</summary>
+    public static void BeforeDrop(Island island, params UIElement[] faded)
     {
         if (Off) return;
         foreach (var e in faded) e.Opacity = 0;
-        Place(island).Move.Y = -200;
+        Place(island);
+        island.Opacity = 0;
         island.Child.Opacity = 0;
     }
 
-    /// <summary>Comes down from the top edge as a small capsule, opens to its full width, and its items pop in.</summary>
-    public static void Drop(Border island, IEnumerable<FrameworkElement> items)
+    /// <summary>Comes in over its edge as a small capsule, opens to its full length, and its items pop in.</summary>
+    public static void Drop(Island island, IEnumerable<FrameworkElement> items)
     {
         if (Off) return;
         var (scale, move) = Place(island);
-        move.BeginAnimation(TranslateTransform.YProperty, To(-Above(island), 0, Open));
+        island.Opacity = 1;
+        move.BeginAnimation(MoveProperty(island), To(Outside(island), 0, Open));
         Scale(scale, SmallScale, 1, Open);
-        Width(island, CapsuleWidth, island.ActualWidth, Open, delay: 60);
+        Resize(island, island.LengthProperty, CapsuleLength, island.ActualLength, Open, delay: 60);
         island.Child.Opacity = 1;
         Pop(items, delay: 100, fromCentre: true);
     }
 
     /// <summary>
-    /// The way it came: the items shrink away, the island closes to a capsule and slips over the top edge.
+    /// The way it came: the items shrink away, the island closes to a capsule and slips over its edge.
     /// Takes a fixed time, so a window closing meanwhile can't leave the caller waiting.
     /// </summary>
-    public static async Task Retract(Border island)
+    public static async Task Retract(Island island)
     {
         if (Off) return;
         var (scale, move) = Place(island);
@@ -91,24 +93,27 @@ static class Motion
             content.BeginAnimation(UIElement.OpacityProperty, To(null, 0, 110, Smooth));
             Scale(ScaleOf(content), null, 0.85, 140, Smooth);
         }
-        island.BeginAnimation(FrameworkElement.WidthProperty, To(island.ActualWidth, Math.Min(CapsuleWidth, island.ActualWidth), Shut));
+        island.BeginAnimation(island.LengthProperty, To(island.ActualLength, Math.Min(CapsuleLength, island.ActualLength), Shut));
         Scale(scale, null, SmallScale, 230, Leave, 90);
-        move.BeginAnimation(TranslateTransform.YProperty, To(null, -Above(island), 230, Leave, 90));
+        move.BeginAnimation(MoveProperty(island), To(null, Outside(island), 230, Leave, 90));
         await Task.Delay(330);
     }
 
-    /// <summary>Just out of sight at its small size, so that it comes into view at once.</summary>
-    static double Above(Border island) => island.ActualHeight * SmallScale + island.Margin.Top + 4;
+    static DependencyProperty MoveProperty(Island island) => island.Vertical ? TranslateTransform.XProperty : TranslateTransform.YProperty;
 
-    static (ScaleTransform Scale, TranslateTransform Move) Place(Border island)
+    /// <summary>Just out of sight at its small size, so that it comes into view at once.</summary>
+    static double Outside(Island island) => (island.Far ? 1 : -1) * (island.ActualThickness * SmallScale + Island.Gap + 2);
+
+    static (ScaleTransform Scale, TranslateTransform Move) Place(Island island)
     {
         if (island.RenderTransform is TransformGroup { IsFrozen: false } g) return ((ScaleTransform)g.Children[0], (TranslateTransform)g.Children[1]);
         var (scale, move) = (new ScaleTransform(), new TranslateTransform());
-        island.RenderTransformOrigin = new(0.5, 0);
+        // It shrinks towards its edge.
+        double edge = island.Far ? 1 : 0;
+        island.RenderTransformOrigin = island.Vertical ? new(edge, 0.5) : new(0.5, edge);
         island.RenderTransform = new TransformGroup { Children = { scale, move } };
         return (scale, move);
     }
-
     static ScaleTransform ScaleOf(FrameworkElement element)
     {
         if (element.RenderTransform is ScaleTransform { IsFrozen: false } existing) return existing;
@@ -168,41 +173,57 @@ static class Motion
         EventManager.RegisterClassHandler(typeof(ToggleButton), ToggleButton.CheckedEvent, new RoutedEventHandler((s, _) => Button(s, 0.86, 1)));
     }
 
-    /// <summary>Glides to a new width, and then follows the content again.</summary>
-    public static void Width(FrameworkElement element, double from, double to, int delay = 0) => Width(element, from, to, Glide, delay);
-
-    static void Width(FrameworkElement element, double from, double to, SpringEase spring, int delay)
+    /// <summary>Lets the island take the size of its content, from whatever it was doing.</summary>
+    public static void Follow(Island island)
     {
-        if (Off) return;
-        element.Width = from; // holds through the delay
-        var animation = To(from, to, spring, delay);
-        animation.FillBehavior = FillBehavior.Stop;
-        animation.Completed += (_, _) => element.Width = double.NaN;
-        element.BeginAnimation(FrameworkElement.WidthProperty, animation);
+        foreach (var size in new[] { FrameworkElement.WidthProperty, FrameworkElement.HeightProperty })
+        {
+            island.BeginAnimation(size, null);
+            island.ClearValue(size);
+        }
     }
 
-    /// <summary>Opens or closes a part of a row sideways, from wherever it is now.</summary>
-    public static void Reveal(FrameworkElement clip, Panel content, bool show, Func<bool> stillWanted)
+    /// <summary>Glides from an earlier size to that of its content.</summary>
+    public static void Morph(Island island, Size from)
     {
-        double from = clip.ActualWidth;
+        Follow(island);
+        island.UpdateLayout();
+        var to = new Size(island.ActualWidth, island.ActualHeight);
+        if (Math.Abs(to.Width - from.Width) > 1) Resize(island, FrameworkElement.WidthProperty, from.Width, to.Width, Glide, 0);
+        if (Math.Abs(to.Height - from.Height) > 1) Resize(island, FrameworkElement.HeightProperty, from.Height, to.Height, Glide, 0);
+    }
+
+    static void Resize(FrameworkElement element, DependencyProperty size, double from, double to, SpringEase spring, int delay)
+    {
+        if (Off) return;
+        element.SetValue(size, from); // holds through the delay
+        var animation = To(from, to, spring, delay);
+        animation.FillBehavior = FillBehavior.Stop;
+        animation.Completed += (_, _) => element.ClearValue(size);
+        element.BeginAnimation(size, animation);
+    }
+
+    /// <summary>Opens or closes a part of the island, from wherever it is now.</summary>
+    public static void Reveal(Island island, FrameworkElement clip, Panel content, bool show, Func<bool> stillWanted)
+    {
+        double from = island.Vertical ? clip.ActualHeight : clip.ActualWidth;
         if (show) content.Visibility = Visibility.Visible;
         content.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-        double to = show ? content.DesiredSize.Width : 0;
-        clip.Width = to;
+        double to = !show ? 0 : island.Vertical ? content.DesiredSize.Height : content.DesiredSize.Width;
+        clip.SetValue(island.LengthProperty, to);
         if (Off)
         {
             content.Opacity = 1;
             if (!show) content.Visibility = Visibility.Collapsed;
             return;
         }
-        // No bounce when closing: it would pass through a negative width.
-        var width = To(from, to, show ? Glide : Shut);
-        width.Completed += (_, _) => { if (!show && !stillWanted()) content.Visibility = Visibility.Collapsed; };
-        clip.BeginAnimation(FrameworkElement.WidthProperty, width);
+        // No bounce when closing: it would pass through a negative size.
+        var length = To(from, to, show ? Glide : Shut);
+        length.Completed += (_, _) => { if (!show && !stillWanted()) content.Visibility = Visibility.Collapsed; };
+        clip.BeginAnimation(island.LengthProperty, length);
         content.BeginAnimation(UIElement.OpacityProperty, To(null, show ? 1 : 0, show ? 60 : 120, Smooth));
         if (show) Pop(content.Children.OfType<FrameworkElement>(), delay: 40);
     }
-
     /// <summary>Moves a highlight from one window to the next.</summary>
     public static void MoveTo(RectangleGeometry highlight, Rect to)
     {
