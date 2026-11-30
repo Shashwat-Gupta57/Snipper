@@ -1,0 +1,239 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+
+namespace Snipper.App;
+
+/// <summary>
+/// A damped spring described the way Apple does: how long it seems to take, and how much it bounces.
+/// 0 is smooth, 0.3 clearly bouncy; more feels exaggerated in an interface.
+/// </summary>
+sealed class SpringEase : EasingFunctionBase
+{
+    readonly double seconds, bounce;
+
+    public SpringEase(double seconds, double bounce)
+    {
+        (this.seconds, this.bounce) = (seconds, bounce);
+        EasingMode = EasingMode.EaseIn; // the curve as it is, not mirrored
+        Freeze();
+    }
+
+    /// <summary>The tail is longer than the time it seems to take.</summary>
+    public TimeSpan Length => TimeSpan.FromSeconds(seconds * 1.6);
+
+    protected override double EaseInCore(double progress)
+    {
+        double t = progress * Length.TotalSeconds, omega = 2 * Math.PI / seconds, zeta = 1 - bounce;
+        if (zeta >= 1) return 1 - Math.Exp(-omega * t) * (1 + omega * t);
+        double damped = omega * Math.Sqrt(1 - zeta * zeta);
+        return 1 - Math.Exp(-zeta * omega * t) * (Math.Cos(damped * t) + zeta * omega / damped * Math.Sin(damped * t));
+    }
+
+    protected override Freezable CreateInstanceCore() => new SpringEase(seconds, bounce);
+}
+
+/// <summary>
+/// The movement of the island at the top of the screen. Nothing waits for it: controls work from the first frame.
+/// With Windows' animation effects turned off, everything is simply there.
+/// </summary>
+static class Motion
+{
+    const double CapsuleWidth = 110, SmallScale = 0.6;
+    static readonly SpringEase Open = new(0.42, 0.28), Glide = new(0.36, 0.14), Shut = new(0.26, 0), Bounce = new(0.34, 0.34);
+    static readonly IEasingFunction Smooth = Frozen(new QuinticEase { EasingMode = EasingMode.EaseOut });
+    static readonly IEasingFunction Leave = Frozen(new CubicEase { EasingMode = EasingMode.EaseIn });
+
+    static bool Off => !SystemParameters.ClientAreaAnimation;
+
+    static IEasingFunction Frozen(EasingFunctionBase ease) { ease.Freeze(); return ease; }
+
+    static DoubleAnimation To(double? from, double to, int ms, IEasingFunction ease, int delay = 0) =>
+        new() { From = from, To = to, Duration = TimeSpan.FromMilliseconds(ms), EasingFunction = ease, BeginTime = TimeSpan.FromMilliseconds(delay) };
+
+    static DoubleAnimation To(double? from, double to, SpringEase spring, int delay = 0) =>
+        To(from, to, (int)spring.Length.TotalMilliseconds, spring, delay);
+
+    /// <summary>Puts the island out of sight above the screen, until <see cref="Drop"/>.</summary>
+    public static void BeforeDrop(Border island, params UIElement[] faded)
+    {
+        if (Off) return;
+        foreach (var e in faded) e.Opacity = 0;
+        Place(island).Move.Y = -200;
+        island.Child.Opacity = 0;
+    }
+
+    /// <summary>Comes down from the top edge as a small capsule, opens to its full width, and its items pop in.</summary>
+    public static void Drop(Border island, IEnumerable<FrameworkElement> items)
+    {
+        if (Off) return;
+        var (scale, move) = Place(island);
+        move.BeginAnimation(TranslateTransform.YProperty, To(-Above(island), 0, Open));
+        Scale(scale, SmallScale, 1, Open);
+        Width(island, CapsuleWidth, island.ActualWidth, Open, delay: 60);
+        island.Child.Opacity = 1;
+        Pop(items, delay: 110, fromCentre: true);
+    }
+
+    /// <summary>
+    /// The way it came: the items shrink away, the island closes to a capsule and slips over the top edge.
+    /// Takes a fixed time, so a window closing meanwhile can't leave the caller waiting.
+    /// </summary>
+    public static async Task Retract(Border island)
+    {
+        if (Off) return;
+        var (scale, move) = Place(island);
+        if (island.Child is FrameworkElement content)
+        {
+            content.BeginAnimation(UIElement.OpacityProperty, To(null, 0, 110, Smooth));
+            Scale(ScaleOf(content), null, 0.85, 140, Smooth);
+        }
+        island.BeginAnimation(FrameworkElement.WidthProperty, To(island.ActualWidth, Math.Min(CapsuleWidth, island.ActualWidth), Shut));
+        Scale(scale, null, SmallScale, 230, Leave, 90);
+        move.BeginAnimation(TranslateTransform.YProperty, To(null, -Above(island), 230, Leave, 90));
+        await Task.Delay(330);
+    }
+
+    /// <summary>Just out of sight at its small size, so that it comes into view at once.</summary>
+    static double Above(Border island) => island.ActualHeight * SmallScale + island.Margin.Top + 4;
+
+    static (ScaleTransform Scale, TranslateTransform Move) Place(Border island)
+    {
+        if (island.RenderTransform is TransformGroup { IsFrozen: false } g) return ((ScaleTransform)g.Children[0], (TranslateTransform)g.Children[1]);
+        var (scale, move) = (new ScaleTransform(), new TranslateTransform());
+        island.RenderTransformOrigin = new(0.5, 0);
+        island.RenderTransform = new TransformGroup { Children = { scale, move } };
+        return (scale, move);
+    }
+
+    static ScaleTransform ScaleOf(FrameworkElement element)
+    {
+        if (element.RenderTransform is ScaleTransform { IsFrozen: false } existing) return existing;
+        var scale = new ScaleTransform();
+        element.RenderTransformOrigin = new(0.5, 0.5);
+        element.RenderTransform = scale;
+        return scale;
+    }
+
+    static void Scale(ScaleTransform scale, double? from, double to, SpringEase spring, int delay = 0) =>
+        Scale(scale, from, to, (int)spring.Length.TotalMilliseconds, spring, delay);
+
+    static void Scale(ScaleTransform scale, double? from, double to, int ms, IEasingFunction ease, int delay = 0)
+    {
+        var animation = To(from, to, ms, ease, delay);
+        scale.BeginAnimation(ScaleTransform.ScaleXProperty, animation);
+        scale.BeginAnimation(ScaleTransform.ScaleYProperty, animation);
+    }
+
+    /// <summary>Items spring up one shortly after the other, in the direction the space for them opens.</summary>
+    public static void Pop(IEnumerable<FrameworkElement> items, int delay = 0, bool fromCentre = false)
+    {
+        if (Off) return;
+        var visible = items.Where(i => i.Visibility == Visibility.Visible).ToList();
+        for (int i = 0; i < visible.Count; i++)
+        {
+            var item = visible[i];
+            int wait = delay + (int)(22 * (fromCentre ? 1.4 * Math.Abs(i - (visible.Count - 1) / 2.0) : i));
+            var scale = ScaleOf(item);
+            scale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+            scale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+            scale.ScaleX = scale.ScaleY = 1;
+            Scale(scale, 0.3, 1, Bounce, wait);
+            item.Opacity = 0; // until its turn
+            var appear = To(0, 1, 130, Smooth, wait);
+            appear.Completed += (_, _) =>
+            {
+                // Back to normal, or a disabled button could not look disabled.
+                item.BeginAnimation(UIElement.OpacityProperty, null);
+                item.ClearValue(UIElement.OpacityProperty);
+            };
+            item.BeginAnimation(UIElement.OpacityProperty, appear);
+        }
+    }
+
+    /// <summary>Buttons give way when pressed, and a newly chosen one pops.</summary>
+    public static void AnimateButtons()
+    {
+        static void Button(object sender, double? from, double to)
+        {
+            if (!Off && sender is ButtonBase { IsLoaded: true } b) Scale(ScaleOf(b), from, to, Bounce);
+        }
+        EventManager.RegisterClassHandler(typeof(ButtonBase), UIElement.PreviewMouseLeftButtonDownEvent, new MouseButtonEventHandler((s, _) => Button(s, null, 0.92)));
+        EventManager.RegisterClassHandler(typeof(ButtonBase), UIElement.PreviewMouseLeftButtonUpEvent, new MouseButtonEventHandler((s, _) => Button(s, null, 1)));
+        EventManager.RegisterClassHandler(typeof(ButtonBase), UIElement.MouseLeaveEvent, new MouseEventHandler((s, _) => Button(s, null, 1)));
+        EventManager.RegisterClassHandler(typeof(ToggleButton), ToggleButton.CheckedEvent, new RoutedEventHandler((s, _) => Button(s, 0.86, 1)));
+    }
+
+    /// <summary>Glides to a new width, and then follows the content again.</summary>
+    public static void Width(FrameworkElement element, double from, double to, int delay = 0) => Width(element, from, to, Glide, delay);
+
+    static void Width(FrameworkElement element, double from, double to, SpringEase spring, int delay)
+    {
+        if (Off) return;
+        element.Width = from; // holds through the delay
+        var animation = To(from, to, spring, delay);
+        animation.FillBehavior = FillBehavior.Stop;
+        animation.Completed += (_, _) => element.Width = double.NaN;
+        element.BeginAnimation(FrameworkElement.WidthProperty, animation);
+    }
+
+    /// <summary>Opens or closes a part of a row sideways, from wherever it is now.</summary>
+    public static void Reveal(FrameworkElement clip, Panel content, bool show, Func<bool> stillWanted)
+    {
+        double from = clip.ActualWidth;
+        if (show) content.Visibility = Visibility.Visible;
+        content.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        double to = show ? content.DesiredSize.Width : 0;
+        clip.Width = to;
+        if (Off)
+        {
+            content.Opacity = 1;
+            if (!show) content.Visibility = Visibility.Collapsed;
+            return;
+        }
+        // No bounce when closing: it would pass through a negative width.
+        var width = To(from, to, show ? Glide : Shut);
+        width.Completed += (_, _) => { if (!show && !stillWanted()) content.Visibility = Visibility.Collapsed; };
+        clip.BeginAnimation(FrameworkElement.WidthProperty, width);
+        content.BeginAnimation(UIElement.OpacityProperty, To(null, show ? 1 : 0, show ? 60 : 120, Smooth));
+        if (show) Pop(content.Children.OfType<FrameworkElement>(), delay: 50);
+    }
+
+    /// <summary>Moves a highlight from one window to the next.</summary>
+    public static void MoveTo(RectangleGeometry highlight, Rect to)
+    {
+        if (Off || highlight.Rect.IsEmpty || to.IsEmpty)
+        {
+            highlight.BeginAnimation(RectangleGeometry.RectProperty, null);
+            highlight.Rect = to;
+            return;
+        }
+        if ((Rect)highlight.GetAnimationBaseValue(RectangleGeometry.RectProperty) == to) return; // already on its way
+        var from = highlight.Rect;
+        highlight.Rect = to;
+        highlight.BeginAnimation(RectangleGeometry.RectProperty, new RectAnimation(from, to, TimeSpan.FromMilliseconds(170)) { EasingFunction = Smooth });
+    }
+
+    public static void Fade(UIElement element, double from, double to, int ms = 180)
+    {
+        if (Off) element.Opacity = to;
+        else element.BeginAnimation(UIElement.OpacityProperty, To(from, to, ms, Smooth));
+    }
+
+    /// <summary>A window's content rises gently into place.</summary>
+    public static void Appear(Window window)
+    {
+        if (Off || window.Content is not UIElement content) return;
+        var move = new TranslateTransform(0, 10);
+        content.RenderTransform = move;
+        content.Opacity = 0;
+        window.ContentRendered += (_, _) =>
+        {
+            Fade(content, 0, 1, 200);
+            move.BeginAnimation(TranslateTransform.YProperty, To(10, 0, 260, Smooth));
+        };
+    }
+}

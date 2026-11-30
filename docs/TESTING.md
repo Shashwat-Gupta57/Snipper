@@ -19,6 +19,7 @@ Needs ffmpeg and ffprobe on the PATH. **The tests open windows, record your whol
 |---|---|---|
 | shortcut: text round-trips | Parsing, bad input refused | Pass |
 | update: only newer, checkable releases | Version order, checksum required, our repository only | Pass |
+| motion: springs | Start at 0, settle at 1, overshoot only with bounce | Pass |
 | screenshot: screen, area, covered window | Exact size and exact colour | Pass |
 | video: screen, 5 s | Size, length, frame rate, motion | Pass |
 | video: area with odd size | 801×301 becomes 800×300, colour | Pass |
@@ -27,14 +28,14 @@ Needs ffmpeg and ffprobe on the PATH. **The tests open windows, record your whol
 | video: resized and then minimized | File stays valid, black bars | Pass |
 | video: window closed, stop button | Ends early, playable | Pass |
 | video: tiny area | 15×15 is enlarged to 160×160 | Pass |
-| **video: memory stays flat over 20 s** | Memory, and at least 54 distinct frames a second | **Failed last time**, see below |
-| **options: 30 fps, 120 fps, H.265** | Codec, frame rate, colour, drops | **30 fps did not finish last time**; 120 fps and H.265 pass |
+| video: memory stays flat over 20 s | Memory, and at least 54 distinct frames a second | Pass |
+| options: 30 fps, 120 fps, H.265 | Codec, frame rate, colour, drops | Pass |
 | options: lower quality makes smaller files | File size | Pass |
-| **sound: beep is recorded at the right moment** | Position in the file | **Passed 1 of the last 3 runs**, see below |
-| sound: no gaps, repeats or clicks | Compared with an independent copy of the sound | Pass, 7 of 7 runs since the fix |
+| sound: beep is recorded at the right moment | Position in the file | Pass, 3 of 3 runs with nothing else playing |
+| sound: no gaps, repeats or clicks | Compared with an independent copy of the sound | Pass in every run since the fix |
 | error: failed recording leaves no empty file | Clean-up | Pass |
 
-"Last result" is the most recent run of that test. The whole list last passed together, 3 times in a row, before the sound fix in 1.1.1. The tests have not been rerun as a whole on 1.2.0, nor on 1.3.0. The recording code has not changed since 1.1.1. The shortcut and update tests pass on 1.3.0.
+The whole list passed together on the code of 2.0.0, with the PC left alone. Two runs on slightly earlier 2.0.0 code each had one failure, see below.
 
 ## Measured results
 
@@ -93,12 +94,29 @@ The published 1.2.0 exe was downloaded and its checksum matches GitHub's. It was
 
 Run on a separate copy with its own name and folders. **Not tested:** starting the uninstaller from Windows Settings itself, install failures (full disk, blocked folder), other Windows accounts, and the published 1.3.0 exe.
 
-## Failures
-### Still open
+### Motion and memory (2.0.0)
+
+Filmed from the screen about 80 times a second, in a separate copy.
+
+| Case | Result |
+|---|---|
+| Toolbar, recording bar and results drop, open and leave without jumps | Pass |
+| Screenshot to video and back, and twelve quick changes in a row | Pass, continues from the current width |
+| Recording bar glides into the result, also when stopped at once | Pass |
+| Result closes itself after 8 s, also after clicking Stop | Pass |
+| Animations off: everything appears at once | Pass, forced in a test build rather than by the Windows setting |
+| Opening 40 times with a testing tool attached | Memory up to 565 MB. The tool keeps closed windows alive; without it memory stays flat. |
+| Steps while opening, drawn by the processor and by the GPU | about 15 ms and 13 ms on average, at 1920×1200 |
+
+The install and uninstall cases below were repeated on 2.0.0 code before the memory work and passed. **Not tested:** the motion on 4K screens or slow processors, where drawing by the processor costs more.
+
+## Failures### Still open
 
 | Failure | What is known |
 |---|---|
 | Distinct frames fell to about 24 per second in the 20 s test, twice | In the second run Windows delivered only 655 frames in 20 s, and test windows were reported minimized nearby. Probably not the recorder. **Not proven.** |
+| Area video had 29.7 distinct frames per second once (2.0.0 code, 57–59 in the other runs) | Not explained. How many frames Windows delivered was not noted. |
+| Low quality was not clearly smaller than high once (800 against 1105 KB) | The picture hardly changed in that run. The limit in the test is probably too strict. |
 | One early 20 s run had 46 distinct frames per second | 20–35 a second for the first eight seconds, then normal. Never explained. |
 | Beep test fails while other sound plays | Its detector picks up other sound. The beep's place in the file is steady (2.19–2.21 s). |
 | Test windows minimized during runs | 4 tests stopped this way. Who or what minimized them is unknown. |

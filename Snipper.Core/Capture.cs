@@ -13,8 +13,8 @@ using WinRT;
 
 namespace Snipper.Core;
 
-/// <summary>What to capture. Crop is in physical pixels relative to the monitor's top-left corner.</summary>
-public sealed record CaptureTarget(GraphicsCaptureItem Item, Int32Rect? Crop)
+/// <summary>What to capture. Crop is in physical pixels relative to the monitor's top-left corner. Only windows have see-through corners.</summary>
+public sealed record CaptureTarget(GraphicsCaptureItem Item, Int32Rect? Crop, bool HasAlpha = false)
 {
     public static CaptureTarget Screen(nint monitor) => Area(monitor, null);
 
@@ -24,7 +24,7 @@ public sealed record CaptureTarget(GraphicsCaptureItem Item, Int32Rect? Crop)
 
     public static CaptureTarget Window(nint hwnd) =>
         new(GraphicsCaptureItem.TryCreateFromWindowId(new((ulong)hwnd))
-            ?? throw new InvalidOperationException("This window can't be captured."), null);
+            ?? throw new InvalidOperationException("This window can't be captured."), null, HasAlpha: true);
 }
 
 public static class Screenshot
@@ -72,30 +72,29 @@ sealed class Capture : IDisposable
     public Capture(CaptureTarget target, bool cursor)
     {
         this.target = target;
-        D3D11.D3D11CreateDevice(null, DriverType.Hardware,
-            DeviceCreationFlags.BgraSupport | DeviceCreationFlags.VideoSupport, [], out var d).CheckError();
-        device = d!;
-        // The capture, pacing and encoder threads all share this device.
-        using (var mt = device.QueryInterface<ID3D11Multithread>()) mt.SetMultithreadProtected(true);
-        using (var dxgi = device.QueryInterface<IDXGIDevice>())
+        (device, winrtDevice) = SharedDevice.Rent();
+        try
         {
-            Marshal.ThrowExceptionForHR(CreateDirect3D11DeviceFromDXGIDevice(dxgi.NativePointer, out var abi));
-            winrtDevice = MarshalInterface<IDirect3DDevice>.FromAbi(abi);
-            Marshal.Release(abi);
+            poolSize = target.Item.Size;
+            pool = Direct3D11CaptureFramePool.CreateFreeThreaded(
+                winrtDevice, DirectXPixelFormat.B8G8R8A8UIntNormalized, 3, poolSize);
+            session = pool.CreateCaptureSession(target.Item);
+            session.IsCursorCaptureEnabled = cursor;
+            session.IsBorderRequired = false;
+            // Without this, newer Windows 11 builds throttle delivery to ~60 fps, which beats against our 60 fps clock.
+            if (ApiInformation.IsPropertyPresent("Windows.Graphics.Capture.GraphicsCaptureSession", "MinUpdateInterval"))
+                session.MinUpdateInterval = TimeSpan.FromMilliseconds(1);
+            target.Item.Closed += OnClosed;
+            pool.FrameArrived += OnFrame;
+            session.StartCapture();
         }
-
-        poolSize = target.Item.Size;
-        pool = Direct3D11CaptureFramePool.CreateFreeThreaded(
-            winrtDevice, DirectXPixelFormat.B8G8R8A8UIntNormalized, 3, poolSize);
-        session = pool.CreateCaptureSession(target.Item);
-        session.IsCursorCaptureEnabled = cursor;
-        session.IsBorderRequired = false;
-        // Without this, newer Windows 11 builds throttle delivery to ~60 fps, which beats against our 60 fps clock.
-        if (ApiInformation.IsPropertyPresent("Windows.Graphics.Capture.GraphicsCaptureSession", "MinUpdateInterval"))
-            session.MinUpdateInterval = TimeSpan.FromMilliseconds(1);
-        target.Item.Closed += OnClosed;
-        pool.FrameArrived += OnFrame;
-        session.StartCapture();
+        catch
+        {
+            session?.Dispose();
+            pool?.Dispose();
+            SharedDevice.Return();
+            throw;
+        }
     }
 
     void OnClosed(GraphicsCaptureItem item, object args) => Closed = true;
@@ -224,7 +223,7 @@ sealed class Capture : IDisposable
             var map = ctx.Map(staging, 0, MapMode.Read);
             try
             {
-                var image = BitmapSource.Create(r.Width, r.Height, 96, 96, PixelFormats.Pbgra32, null,
+                var image = BitmapSource.Create(r.Width, r.Height, 96, 96, target.HasAlpha ? PixelFormats.Pbgra32 : PixelFormats.Bgr32, null,
                     map.DataPointer, (int)map.RowPitch * r.Height, (int)map.RowPitch);
                 image.Freeze();
                 return image;
@@ -262,8 +261,8 @@ sealed class Capture : IDisposable
         DisposeProcessor();
         videoContext?.Dispose();
         video?.Dispose();
-        winrtDevice.Dispose();
-        device.Dispose();
+        device.ImmediateContext.Flush(); // lets go of the pictures now, not at the next use
+        SharedDevice.Return();
     }
 
     [ComImport, System.Runtime.InteropServices.Guid("A9B3D012-3DF2-4EE3-B8D1-8695F457D3C1"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
@@ -272,6 +271,5 @@ sealed class Capture : IDisposable
         nint GetInterface(ref Guid iid);
     }
 
-    [DllImport("d3d11")] static extern int CreateDirect3D11DeviceFromDXGIDevice(nint dxgiDevice, out nint device);
     [DllImport("d3d11")] static extern int CreateDirect3D11SurfaceFromDXGISurface(nint dxgiSurface, out nint surface);
 }

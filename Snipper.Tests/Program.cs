@@ -65,6 +65,18 @@ static class Program
             return Task.CompletedTask;
         });
 
+        yield return ("motion: springs start at 0, settle at 1 and overshoot only with bounce", () =>
+        {
+            foreach (var (seconds, bounce) in new[] { (0.42, 0.28), (0.36, 0.14), (0.26, 0.0), (0.34, 0.34) })
+            {
+                var e = new Snipper.App.SpringEase(seconds, bounce);
+                double peak = Enumerable.Range(0, 1001).Max(i => e.Ease(i / 1000.0)), least = Enumerable.Range(0, 1001).Min(i => e.Ease(i / 1000.0));
+                Check(Math.Abs(e.Ease(0)) < 1e-6 && Math.Abs(e.Ease(1) - 1) < 0.005 && least > -1e-6 && (bounce == 0 ? peak <= 1 : peak is > 1 and < 1.15),
+                    $"bounce {bounce}: ends at {e.Ease(1):0.0000}, peak {peak:0.000}");
+            }
+            return Task.CompletedTask;
+        });
+
         yield return ("screenshot: screen", async () =>
         {
             using var w = await TestWindow.Open();

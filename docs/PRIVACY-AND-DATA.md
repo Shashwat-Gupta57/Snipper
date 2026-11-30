@@ -1,6 +1,6 @@
 # Privacy and data
 
-Everything Snipper reads, keeps, writes or sends. Describes version 1.3.0.
+Everything Snipper reads, keeps, writes or sends. Describes version 2.0.0.
 
 **In short:** no account, no analytics, no telemetry, no log files and no crash reports. Captures are written only to your computer. The only server Snipper contacts is GitHub, for updates.
 
@@ -34,7 +34,7 @@ Snipper writes to the clipboard when a capture is set to *Copy* or *Copy and sav
 | `Pictures\Snipper\Snip <date time>.png` | Screenshots. Folder can be changed. | Never by Snipper |
 | `Videos\Snipper\Recording <date time>.mp4` | Recordings. Folder can be changed. | Never by Snipper, except a failed recording that holds nothing |
 | `%TEMP%\Snipper\Recording *.mp4` | Videos set to *Copy* only, so there is a file to paste | At the next start after they are a day old |
-| `%LOCALAPPDATA%\Programs\Snipper\Snipper.exe` and `unins.exe` | The installed program, 77 MB and 18 KB | By uninstalling |
+| `%LOCALAPPDATA%\Programs\Snipper\Snipper.exe` and `unins.exe` | The installed program, 176 MB and 18 KB | By uninstalling |
 | `%APPDATA%\Snipper\settings.json` | The settings window's choices, including the two folder paths | Never by Snipper |
 | `%APPDATA%\Snipper\shortcut.txt` | The shortcut, and `priority` on a second line if chosen | Never by Snipper |
 | `%LOCALAPPDATA%\Snipper\update\Snipper.exe` | A downloaded update | 10 seconds after the new version starts |
@@ -86,12 +86,17 @@ There is currently no setting to turn off the update check. A firewall can block
 
 | What | Size | Source |
 |---|---|---|
-| Whole app, capture screen just opened | 266 MB private memory | Measured once, 1920×1200, before 1.2.0 |
-| Test program while recording 1920×1200 at 60 fps for 20 s | 231–387 MB at 5 s, depending on the build; then +28 MB at most, with no steady growth | Measured, several runs. Includes drawing the test animation. |
+| At rest after starting, never used | 21 MB private, 87 MB working set | Measured, 2.0.0, 1920×1200 |
+| While being used, 24 openings in a row | 110–114 MB private, 193 MB working set, no growth | Measured, 2.0.0 |
+| At rest, 45 s after the last use | 48 MB private, 155 MB working set | Measured, 2.0.0 |
+| The same before 2.0.0 | 160 MB at rest, about 300 MB after use | Measured |
+| Test program while recording 1920×1200 at 60 fps for 20 s | 231–423 MB at 5 s, depending on the build; then +28 MB at most, with no steady growth | Measured, several runs. Includes drawing the test animation. |
 | Frozen picture of each screen | width × height × 4 bytes: 9.2 MB at 1920×1200, 33 MB at 4K | Calculated |
 | Video frames waiting for the encoder | up to *fps ÷ 4* (at least 8) × width × height × 1.5 bytes, plus those being encoded: 52 MB at 1920×1200 60 fps, 187 MB at 4K 60 fps. GPU memory. | Calculated |
 | Frames held for Windows capture | 3 × width × height × 4 bytes of GPU memory while capturing | Calculated |
 | Sound buffer | 1.9 MB (10 s) while recording with sound | Calculated |
+
+Most of the working set is the program file itself, which Windows can drop from memory at any time. What was saved in 2.0.0: the exe is no longer compressed (a compressed one is unpacked into memory), the interface is drawn by the processor so that no graphics driver is loaded for it, and the GPU device is released 30 s after the last capture.
 
 Video frames go to the encoder, then to disk. A recording's length does not increase memory use in the 20 s tests; longer recordings have not been measured.
 

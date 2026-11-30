@@ -41,6 +41,12 @@ Every screen is captured the moment the capture screen opens, and that frozen pi
 
 Some laptops turn F6 into Win+Shift+S before Windows sees it. No list of registered shortcuts shows that, so choosing F6 asks you to press it once and looks at what arrives.
 
+## Motion
+
+The toolbar, the recording bar and the results are one black island. It drops from the top edge as a small capsule and springs open, its items pop in from the centre, and it leaves by closing to a capsule and slipping over the edge. Changing between screenshot and video, and from recording to result, changes its width.
+
+Springs are described by duration and bounce, after Apple's session *Animate with springs* (WWDC23). Apple does not publish the Dynamic Island's own values; these were tuned by looking at recorded frames. Nothing waits for an animation, an interrupted one continues from where it is, and all of them are off when Windows' animation effects are off.
+
 ## Only one copy runs
 
 A second copy signals the first through the named event `Local\Snipper.Open` and exits. `Local\Snipper.Quit` asks the running copy to quit; the uninstaller and newer downloads use it. Any program of the same user can set either event.
@@ -63,6 +69,9 @@ A second copy signals the first through the named event `Local\Snipper.Open` and
 | Overlays are hidden first and closed last | Closing WPF's last visible window froze the app for 1.3 s |
 | The exe is its own installer | One file to download, and the updater already replaces that file |
 | The uninstaller is a separate .NET Framework program | 18 KB, and works when Snipper.exe is damaged |
+| The interface is drawn by the processor | A graphics driver costs over 100 MB. Capturing, converting and encoding still use the GPU. |
+| The exe is not compressed | About 80 MB less memory, for a 176 MB download |
+| The GPU device is kept for 30 s | Opening again takes 50–70 ms instead of 230 ms |
 | Installs per user | No administrator rights, so updates need none either |
 | Updates are installed by the new exe | A running single-file exe reads parts of itself later, so it can't safely be replaced under itself |
 
@@ -75,6 +84,7 @@ A second copy signals the first through the named event `Local\Snipper.Open` and
 | `Capture.cs` | `CaptureTarget` (screen, window or area), `Screenshot`, and `Capture`: Windows.Graphics.Capture, GPU conversion, reading pixels |
 | `Recorder.cs` | `Recorder.RecordAsync`, recording options and results, pacing, encoder settings, `PreciseTimer` |
 | `SystemSound.cs` | Loopback capture of what the PC plays, placed on the recording's clock |
+| `SharedDevice.cs` | The one GPU device, released 30 s after its last use |
 | `Desktop.cs` | Lists monitors and open windows; cursor position |
 
 ### Snipper.App
@@ -89,6 +99,7 @@ A second copy signals the first through the named event `Local\Snipper.Open` and
 | `SetupWindow` | Installing, choosing the shortcut, conflict check, priority consent |
 | `Settings.cs` | Settings file, and **Start with Windows** |
 | `Hotkey.cs` | Shortcut text format, registering, conflict detection; creating Start menu and desktop links |
+| `Motion.cs` | All animations, and the spring they use |
 | `KeyHook.cs` | Low-level keyboard hook |
 | `Updater.cs` | Check, download, verify and install updates; replacing an exe safely |
 | `Installer.cs` | Installing, and the installed apps entry |

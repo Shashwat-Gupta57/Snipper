@@ -29,6 +29,7 @@ public partial class SetupWindow : Window
     {
         this.listener = listener;
         InitializeComponent();
+        Motion.Appear(this);
         Choices.AddHandler(ToggleButton.CheckedEvent, new RoutedEventHandler((_, _) => OnChoice()));
         (current is null || current == F6 ? F6Choice : current == AltShiftS ? AltShiftSChoice : CustomChoice).IsChecked = true;
         if (current is not null)
