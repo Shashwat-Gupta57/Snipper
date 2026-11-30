@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 using Microsoft.Win32;
 using Snipper.Core;
 
@@ -10,49 +11,50 @@ namespace Snipper.App;
 /// <summary>Every change is saved as it is made.</summary>
 public partial class SettingsWindow : Window
 {
-    readonly TextBlock shortcutText = new();
-
-    readonly TextBlock updateText = new() { MaxWidth = 230, TextWrapping = TextWrapping.Wrap, Margin = new(10, 0, 0, 0) };
+    readonly TextBlock shortcutText, updateText;
     readonly Button updateButton;
+    StackPanel card = null!; // the one rows are being added to
 
     public event Action? ChangeShortcut, UpdateClicked, QuitClicked;
 
     public SettingsWindow()
     {
         InitializeComponent();
+        Frameless.Apply(this, BackButton);
         Motion.Appear(this);
         MaxHeight = SystemParameters.WorkArea.Height;
         KeyDown += (_, e) => { if (e.Key == Key.Escape) Close(); };
         var s = Settings.Current;
         (string, After)[] after = [("Save", After.Save), ("Copy", After.Copy), ("Copy and save", After.CopyAndSave)];
-        (string, bool)[] offOn = [("Off", false), ("On", true)];
 
-        Header("Video");
+        Section("Video");
         Choice("Frame rate", [.. Settings.FrameRates.Select(f => ($"{f} fps", f))], s.Fps, v => s.Fps = v);
         Choice("Codec", [("H.264", VideoCodec.H264), ("H.265", VideoCodec.H265)], s.Codec, v => s.Codec = v,
-            "H.264 plays everywhere. H.265 makes smaller files, but some players and sites don't support it.");
+            "H.265 makes smaller files, but some players and sites don't support it.");
         Choice("Quality", [("Low", VideoQuality.Low), ("Medium", VideoQuality.Medium), ("High", VideoQuality.High)], s.Quality, v => s.Quality = v);
-        Choice("Computer sound", offOn, s.Sound, v => s.Sound = v);
-        Choice("Mouse pointer in videos", offOn, s.VideoPointer, v => s.VideoPointer = v);
+        Switch("Computer sound", s.Sound, v => s.Sound = v);
+        Switch("Mouse pointer in videos", s.VideoPointer, v => s.VideoPointer = v);
         Choice("After recording", after, s.AfterVideo, v => s.AfterVideo = v);
         Folder("Save videos in", s.VideoFolder, v => s.VideoFolder = v);
 
-        Header("Screenshots");
-        Choice("Mouse pointer in screenshots", offOn, s.ScreenshotPointer, v => s.ScreenshotPointer = v);
+        Section("Screenshots");
+        Switch("Mouse pointer in screenshots", s.ScreenshotPointer, v => s.ScreenshotPointer = v);
         Choice("After a screenshot", after, s.AfterScreenshot, v => s.AfterScreenshot = v);
         Folder("Save screenshots in", s.ScreenshotFolder, v => s.ScreenshotFolder = v);
 
-        Header("General");
-        Choice("Start with Windows", offOn, Autostart.Enabled, v => Autostart.Enabled = v);
-        var change = Button("Change", "Change shortcut", () => ChangeShortcut?.Invoke());
-        Row("Shortcut", shortcutText, change);
+        Section("General");
+        Switch("Start with Windows", Autostart.Enabled, v => Autostart.Enabled = v);
+        shortcutText = Value("");
+        Row("Shortcut", shortcutText, Button("Change", "Change shortcut", "Tinted", () => ChangeShortcut?.Invoke()));
 
-        Header("About");
+        Section("About");
+        updateText = Value("");
+        updateText.MaxWidth = 220;
         AutomationProperties.SetLiveSetting(updateText, AutomationLiveSetting.Polite);
-        updateButton = Button("", "", () => UpdateClicked?.Invoke());
-        Row($"Version {Updater.Current}", updateButton, updateText);
-        Row("Licence", new TextBlock { Text = "GPL-3.0. Free software, without any warranty." });
-        Row("Snipper runs in the background", Button("Quit Snipper", "Quit Snipper", () => QuitClicked?.Invoke()));
+        updateButton = Button("", "", "Tinted", () => UpdateClicked?.Invoke());
+        Row($"Version {Updater.Current}", updateText, updateButton);
+        Row("Licence", Value("GPL-3.0, without any warranty"));
+        Row("Snipper runs in the background", Button("Quit Snipper", "Quit Snipper", "Destructive", () => QuitClicked?.Invoke()));
     }
 
     public void ShowShortcut(Hotkey? hotkey) => shortcutText.Text = hotkey?.ToString() ?? "None";
@@ -61,32 +63,53 @@ public partial class SettingsWindow : Window
     {
         var text = update is null ? "Check for updates" : $"Update to {update.Version}";
         updateButton.Content = text;
+        updateButton.Style = (Style)FindResource(update is null ? "Tinted" : "Filled");
         AutomationProperties.SetName(updateButton, text);
         updateButton.IsEnabled = !busy;
-        updateText.Text = status ?? (update is null ? "" : "A new version is available.");
+        updateText.Text = status ?? "";
     }
 
-    void Header(string text) => Rows.Children.Add(new TextBlock { Text = text, FontSize = 16, FontWeight = FontWeights.SemiBold, Margin = new(0, 12, 0, 4) });
+    void OnBack(object sender, RoutedEventArgs e) => Close();
+
+    void Section(string title)
+    {
+        Sections.Children.Add(new TextBlock { Text = title, FontWeight = FontWeights.SemiBold, Foreground = Brush("Muted"), Margin = new(14, 12, 0, 5) });
+        card = new StackPanel();
+        Sections.Children.Add(new Border { Background = Brush("Card"), CornerRadius = new(12), Child = card });
+    }
 
     void Choice<T>(string label, (string Text, T Value)[] options, T current, Action<T> set, string? note = null)
     {
         var panel = new StackPanel { Orientation = Orientation.Horizontal };
         foreach (var (text, value) in options)
         {
-            var button = new RadioButton { Content = text, GroupName = label, IsChecked = Equals(value, current), Padding = new(10, 6, 10, 6) };
+            var button = new RadioButton { Content = text, GroupName = label, IsChecked = Equals(value, current), Style = (Style)FindResource("Segment") };
             AutomationProperties.SetName(button, $"{label}: {text}");
             button.Checked += (_, _) => { set(value); Settings.Current.Save(); };
             panel.Children.Add(button);
         }
-        Row(label, panel);
-        if (note is not null)
-            Rows.Children.Add(new TextBlock { Text = note, Opacity = 0.75, FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new(200, 0, 0, 4) });
+        Row(label, note, new Segmented { Child = panel });
+    }
+
+    void Switch(string label, bool current, Action<bool> set)
+    {
+        var box = new CheckBox { IsChecked = current, Style = (Style)FindResource("Switch") };
+        AutomationProperties.SetName(box, label);
+        // Not Click: screen readers switch it without clicking.
+        void Changed(object sender, RoutedEventArgs e) { set(box.IsChecked == true); Settings.Current.Save(); }
+        box.Checked += Changed;
+        box.Unchecked += Changed;
+        Row(label, box);
     }
 
     void Folder(string label, string current, Action<string> set)
     {
-        var path = new TextBlock { Text = current, ToolTip = current, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 250 };
-        Row(label, path, Button("Change", $"Change: {label}", () =>
+        var path = Value(current);
+        path.ToolTip = current;
+        path.TextTrimming = TextTrimming.CharacterEllipsis;
+        path.TextWrapping = TextWrapping.NoWrap;
+        path.MaxWidth = 250;
+        Row(label, path, Button("Change", $"Change: {label}", "Tinted", () =>
         {
             var dialog = new OpenFolderDialog { Title = label };
             if (Directory.Exists(path.Text)) dialog.InitialDirectory = path.Text;
@@ -98,23 +121,32 @@ public partial class SettingsWindow : Window
         }));
     }
 
-    static Button Button(string text, string name, Action click)
+    TextBlock Value(string text) => new() { Text = text, Foreground = Brush("Muted"), TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Right };
+
+    Button Button(string text, string name, string style, Action click)
     {
-        var button = new Button { Content = text, Padding = new(10, 6, 10, 6) };
+        var button = new Button { Content = text, Style = (Style)FindResource(style), Margin = new(10, 0, 0, 0) };
         AutomationProperties.SetName(button, name);
         button.Click += (_, _) => click();
         return button;
     }
 
-    void Row(string label, params FrameworkElement[] controls)
+    Brush Brush(string key) => (Brush)FindResource(key);
+
+    void Row(string label, params FrameworkElement[] controls) => Row(label, null, controls);
+
+    void Row(string label, string? note, params FrameworkElement[] controls)
     {
-        var row = new StackPanel { Orientation = Orientation.Horizontal, MinHeight = 38 };
-        row.Children.Add(new TextBlock { Text = label, Width = 200, VerticalAlignment = VerticalAlignment.Center });
+        if (card.Children.Count > 0) card.Children.Add(new Border { Height = 1, Background = Brush("Separator"), Margin = new(14, 0, 0, 0) });
+        var right = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         foreach (var c in controls)
         {
             c.VerticalAlignment = VerticalAlignment.Center;
-            row.Children.Add(c);
+            right.Children.Add(c);
         }
-        Rows.Children.Add(row);
+        DockPanel.SetDock(right, Dock.Right);
+        var left = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new(0, 6, 16, 6), Children = { new TextBlock { Text = label } } };
+        if (note is not null) left.Children.Add(new TextBlock { Text = note, FontSize = 11.5, Foreground = Brush("Muted"), TextWrapping = TextWrapping.Wrap, Margin = new(0, 2, 0, 0) });
+        card.Children.Add(new DockPanel { MinHeight = 42, Margin = new(14, 0, 12, 0), Children = { right, left } });
     }
 }

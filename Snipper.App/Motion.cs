@@ -159,7 +159,8 @@ static class Motion
     {
         static void Button(object sender, double? from, double to)
         {
-            if (!Off && sender is ButtonBase { IsLoaded: true } b) Scale(ScaleOf(b), from, to, Bounce);
+            // Check boxes, switches and segmented choices have their own animations.
+            if (!Off && sender is ButtonBase { IsLoaded: true } b and not CheckBox && (b.Parent as FrameworkElement)?.Parent is not Segmented) Scale(ScaleOf(b), from, to, Bounce);
         }
         EventManager.RegisterClassHandler(typeof(ButtonBase), UIElement.PreviewMouseLeftButtonDownEvent, new MouseButtonEventHandler((s, _) => Button(s, null, 0.92)));
         EventManager.RegisterClassHandler(typeof(ButtonBase), UIElement.PreviewMouseLeftButtonUpEvent, new MouseButtonEventHandler((s, _) => Button(s, null, 1)));
@@ -215,6 +216,12 @@ static class Motion
         var from = highlight.Rect;
         highlight.Rect = to;
         highlight.BeginAnimation(RectangleGeometry.RectProperty, new RectAnimation(from, to, TimeSpan.FromMilliseconds(170)) { EasingFunction = Smooth });
+    }
+
+    public static void Slide(UIElement element, DependencyProperty property, double to, bool animate)
+    {
+        element.BeginAnimation(property, animate && !Off ? To((double)element.GetValue(property), to, Glide) : null);
+        element.SetValue(property, to);
     }
 
     public static void Fade(UIElement element, double from, double to, int ms = 180)

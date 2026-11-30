@@ -20,9 +20,9 @@
             <StackPanel x:Name="DonePanel" Orientation="Horizontal" Visibility="Collapsed">
                 <TextBlock x:Name="Message" Foreground="{StaticResource Text}" FontSize="13" VerticalAlignment="Center" MaxWidth="420"
                            TextWrapping="Wrap" Margin="0,0,10,0" AutomationProperties.LiveSetting="Polite" />
-                <Button x:Name="OpenButton" Content="Open" Click="OnOpen" AutomationProperties.Name="Open file" />
-                <Button x:Name="FolderButton" Content="Folder" Click="OnFolder" AutomationProperties.Name="Show in folder" />
-                <Button Content="New" Click="OnNew" AutomationProperties.Name="New capture" />
+                <Button Style="{StaticResource Plain}" x:Name="OpenButton" Content="Open" Click="OnOpen" AutomationProperties.Name="Open file" />
+                <Button Style="{StaticResource Plain}" x:Name="FolderButton" Content="Folder" Click="OnFolder" AutomationProperties.Name="Show in folder" />
+                <Button Style="{StaticResource Plain}" Content="New" Click="OnNew" AutomationProperties.Name="New capture" />
                 <Button Click="OnClose" AutomationProperties.Name="Close">
                     <TextBlock Style="{StaticResource Icon}" FontSize="12" Text="&#xE711;" />
                 </Button>

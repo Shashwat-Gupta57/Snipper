@@ -91,7 +91,7 @@ A second copy signals the first through the named event `Local\Snipper.Open` and
 
 | File | What it holds |
 |---|---|
-| `App.xaml` | Colours and control styles |
+| `App.xaml` | Colours and control styles. Coloured text or background means clickable; grey text is a value. |
 | `App.xaml.cs` | Start, tray icon, opening windows, taking captures, update flow, quitting; toolbar `Options` and `Selection` |
 | `OverlayWindow` | Frozen capture screen, toolbar, selecting an area, window or screen |
 | `PillWindow` | Recording bar with Stop, and the result afterwards |
@@ -99,6 +99,8 @@ A second copy signals the first through the named event `Local\Snipper.Open` and
 | `SetupWindow` | Installing, choosing the shortcut, conflict check, priority consent |
 | `Settings.cs` | Settings file, and **Start with Windows** |
 | `Hotkey.cs` | Shortcut text format, registering, conflict detection; creating Start menu and desktop links |
+| `Segmented.cs` | A row of choices with a sliding highlight |
+| `Frameless.cs` | Windows without the system title bar |
 | `Motion.cs` | All animations, and the spring they use |
 | `KeyHook.cs` | Low-level keyboard hook |
 | `Updater.cs` | Check, download, verify and install updates; replacing an exe safely |

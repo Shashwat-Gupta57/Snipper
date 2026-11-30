@@ -2,7 +2,14 @@
 
 Only versions from 1.2.0 on are published as releases. Earlier ones were local builds.
 
-## 2.0.1 (not released yet)
+## 2.1.0 (not released yet)
+
+- Settings redesigned: grouped cards, sliding choices, switches, and coloured buttons that stand out from labels
+- No more white title bar; a back button in settings
+- Check boxes draw their tick instead of jumping
+- Dark tooltips
+
+## 2.0.1 (not published)
 
 - Icons start appearing earlier, follow each other faster and settle sooner
 
