@@ -1,0 +1,29 @@
+# Push a tag such as v1.3.0 to build Snipper.exe and publish it. Running copies of Snipper then offer the update.
+name: Release
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Build one exe
+        shell: pwsh
+        run: dotnet publish Snipper.App -c Release -p:DebugType=none -p:Version=$($env:GITHUB_REF_NAME.TrimStart('v')) -o dist
+      # A draft until the exe is attached, so nobody is offered a release without one.
+      - name: Publish release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create $env:GITHUB_REF_NAME dist/Snipper.exe --draft --title "Snipper $($env:GITHUB_REF_NAME.TrimStart('v'))" --generate-notes
+          if ($LASTEXITCODE) { exit 1 }
+          gh release edit $env:GITHUB_REF_NAME --draft=false --latest

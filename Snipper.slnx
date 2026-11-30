@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Snipper.App/Snipper.App.csproj" />
+  <Project Path="Snipper.Core/Snipper.Core.csproj" />
+  <Project Path="Snipper.Tests/Snipper.Tests.csproj" />
+</Solution>
