@@ -14,7 +14,7 @@ public partial class App : Application
     readonly List<OverlayWindow> overlays = [];
     Forms.NotifyIcon tray = null!;
     HotkeyListener listener = null!;
-    EventWaitHandle openSignal = null!;
+    EventWaitHandle openSignal = null!, quitSignal = null!;
     Hotkey? hotkey;
     SetupWindow? setup;
     SettingsWindow? settings;
@@ -22,7 +22,8 @@ public partial class App : Application
     Update? update;
     Forms.ToolStripMenuItem? updateItem;
     Action? balloonClick;
-    bool priority, opening, exiting, updating;
+    bool priority, opening, exiting, updating, installDeclined;
+    const string OpenEvent = @"Local\Snipper.Open", QuitEvent = @"Local\Snipper.Quit";
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -33,7 +34,32 @@ public partial class App : Application
             Shutdown();
             return;
         }
-        openSignal = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\Snipper.Open", out bool first);
+        int after = Array.IndexOf(e.Args, Installer.AfterArgument);
+        if (after >= 0 && after + 1 < e.Args.Length) Updater.WaitForExit(int.Parse(e.Args[after + 1]));
+        var installed = Installer.NeedsInstall ? Installer.InstalledVersion : null;
+        if (installed >= Updater.Current)
+        {
+            // A downloaded exe opened again: the installed one does the work.
+            AllowSetForegroundWindow(-1);
+            Installer.StartInstalled(e.Args.Contains(Autostart.Argument) ? [Autostart.Argument] : []); // autostart may still point here
+            Shutdown();
+            return;
+        }
+
+        openSignal = new EventWaitHandle(false, EventResetMode.AutoReset, OpenEvent, out bool first);
+        if (!first && Installer.NeedsInstall)
+        {
+            // An older copy is running and is about to be replaced.
+            openSignal.Dispose();
+            if (!CloseRunning())
+            {
+                MessageBox.Show("Snipper is already running. Quit it from its icon in the notification area, then open this again.",
+                    "Snipper", MessageBoxButton.OK, MessageBoxImage.Information);
+                Shutdown();
+                return;
+            }
+            openSignal = new EventWaitHandle(false, EventResetMode.AutoReset, OpenEvent, out first);
+        }
         if (!first)
         {
             // Already running: ask that copy to open, and let it come to the front.
@@ -49,6 +75,13 @@ public partial class App : Application
             MessageBox.Show(x.Exception.Message, "Snipper", MessageBoxButton.OK, MessageBoxImage.Error);
         };
         ThreadPool.RegisterWaitForSingleObject(openSignal, (_, _) => Dispatcher.BeginInvoke(Open), null, -1, false);
+        quitSignal = new EventWaitHandle(false, EventResetMode.AutoReset, QuitEvent);
+        ThreadPool.RegisterWaitForSingleObject(quitSignal, (_, _) => Dispatcher.BeginInvoke(Quit), null, -1, false);
+        if (installed is not null)
+        {
+            // This is a newer download. Settings and links stay as they are.
+            if (TryInstall(firstTime: false, desktop: false)) return;
+        }
         listener = new HotkeyListener(OnHotkey);
 
         var menu = new Forms.ContextMenuStrip();
@@ -66,13 +99,17 @@ public partial class App : Application
         Autostart.Refresh();
         CleanCopies();
         (hotkey, priority) = Hotkey.Load();
-        try { Shortcuts.AddToStartMenu(firstStart: hotkey is null); }
-        catch (Exception x) when (x is COMException or IOException or UnauthorizedAccessException)
+        if (Installer.IsInstalledCopy)
         {
-            Notify("Snipper", $"Couldn't add Snipper to the Start menu: {x.Message}");
-        }
-        // Also asks again when another app has taken the saved shortcut since.
-        if (hotkey is null || !listener.Register(hotkey, priority)) OpenSetup();
+            try { Installer.Register(); }
+            catch (Exception x) when (x is IOException or UnauthorizedAccessException)
+            {
+                Notify("Snipper", $"Couldn't update the uninstaller: {x.Message}");
+            }
+        }        // Also asks again when another app has taken the saved shortcut since.
+        if (Installer.NeedsInstall || hotkey is null || !listener.Register(hotkey, priority)) OpenSetup();
+        else if (e.Args.Contains(Installer.InstalledArgument))
+            Notify("Snipper is installed", $"Press {hotkey} to capture. Snipper stays in the notification area.");
         else if (e.Args.Contains(Updater.UpdatedArgument)) Notify("Snipper is up to date", $"You now have version {Updater.Current}.");
         else if (!e.Args.Contains(Autostart.Argument)) Open();
 
@@ -155,7 +192,7 @@ public partial class App : Application
     {
         if (setup is not null) { setup.Activate(); return; }
         listener.Unregister(); // so the current shortcut can be pressed in the window
-        setup = new SetupWindow(hotkey, listener);
+        setup = new SetupWindow(hotkey, priority, listener, Installer.NeedsInstall && !installDeclined);
         setup.Closed += (_, _) =>
         {
             var done = setup;
@@ -164,15 +201,50 @@ public partial class App : Application
             {
                 (hotkey, priority) = (done.Saved, done.SavedPriority);
                 hotkey.Save(priority);
+                if (Installer.NeedsInstall && !installDeclined && TryInstall(firstTime: true, done.WantsDesktop)) return;
                 settings?.ShowShortcut(hotkey);
                 Notify("Snipper is ready", $"Press {done.SavedName} to capture. Snipper stays in the notification area.");
             }
-            else if (hotkey is null) Shutdown(); // first start, nothing chosen: ask again next time
+            else if (hotkey is null) { Shutdown(); return; } // first start, nothing chosen: ask again next time
             else if (!listener.Register(hotkey, priority))
                 Notify("Snipper", $"{hotkey} is unavailable. Open Snipper from the notification area.");
+            installDeclined = true; // until the next start
         };
         setup.Show();
         setup.Activate();
+    }
+
+    /// <summary>Installs and hands over to the installed copy. On failure Snipper keeps running from where it is.</summary>
+    bool TryInstall(bool firstTime, bool desktop)
+    {
+        try
+        {
+            Installer.Install(firstTime, desktop);
+            Installer.StartInstalled(Installer.InstalledArgument);
+            exiting = true;
+            Shutdown();
+            return true;
+        }
+        catch (Exception x) when (x is IOException or UnauthorizedAccessException or COMException or System.ComponentModel.Win32Exception)
+        {
+            MessageBox.Show($"Snipper could not be installed: {x.Message}\n\nIt will run from where it is for now.", "Snipper", MessageBoxButton.OK, MessageBoxImage.Error);
+            return false;
+        }
+    }
+
+    /// <summary>Asks the running copy to quit, saving any recording. Versions before 1.3 can't be asked.</summary>
+    static bool CloseRunning()
+    {
+        for (int i = 0; i < 120; i++)
+        {
+            if (!EventWaitHandle.TryOpenExisting(OpenEvent, out var open)) return true;
+            open.Dispose();
+            if (EventWaitHandle.TryOpenExisting(QuitEvent, out var quit))
+                using (quit) quit.Set();
+            else if (i > 6) return false;
+            Thread.Sleep(500);
+        }
+        return false;
     }
 
     void Notify(string title, string text, Action? click = null)

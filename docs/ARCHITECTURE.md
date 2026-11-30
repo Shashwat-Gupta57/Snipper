@@ -1,9 +1,10 @@
 # Architecture
 
-C# on .NET 10, WPF for the interface. Three projects:
+C# on .NET 10, WPF for the interface. Four projects:
 
 - **Snipper.Core** captures and records. It has no interface and can be used from code.
 - **Snipper.App** is the program.
+- **Snipper.Unins** is the uninstaller, a small .NET Framework program carried inside Snipper.exe.
 - **Snipper.Tests** records real windows and checks the files.
 
 ## How a recording is made
@@ -42,7 +43,15 @@ Some laptops turn F6 into Win+Shift+S before Windows sees it. No list of registe
 
 ## Only one copy runs
 
-A second copy signals the first through the named event `Local\Snipper.Open` and exits. Arguments: `--background` (start quietly), `--install` and `--updated` (used by the updater).
+A second copy signals the first through the named event `Local\Snipper.Open` and exits. `Local\Snipper.Quit` asks the running copy to quit; the uninstaller and newer downloads use it. Any program of the same user can set either event.
+
+| Argument | Used for |
+|---|---|
+| `--background` | Start with Windows: no capture screen |
+| `--install <target> <process>` | The downloaded update replaces the old exe |
+| `--updated` | First start after an update |
+| `--installed` | First start after installing |
+| `--after <process>` | Wait until that process has ended |
 
 ## Decisions
 
@@ -52,6 +61,9 @@ A second copy signals the first through the named event `Local\Snipper.Open` and
 | `MediaTranscoder`, not FFmpeg | Part of Windows, uses the GPU encoder, nothing to ship |
 | Own colour conversion | Windows chose BT.601 or BT.709 by frame size without saying which |
 | Overlays are hidden first and closed last | Closing WPF's last visible window froze the app for 1.3 s |
+| The exe is its own installer | One file to download, and the updater already replaces that file |
+| The uninstaller is a separate .NET Framework program | 18 KB, and works when Snipper.exe is damaged |
+| Installs per user | No administrator rights, so updates need none either |
 | Updates are installed by the new exe | A running single-file exe reads parts of itself later, so it can't safely be replaced under itself |
 
 ## Code index
@@ -74,13 +86,21 @@ A second copy signals the first through the named event `Local\Snipper.Open` and
 | `OverlayWindow` | Frozen capture screen, toolbar, selecting an area, window or screen |
 | `PillWindow` | Recording bar with Stop, and the result afterwards |
 | `SettingsWindow` | Settings, version, updates, quit |
-| `SetupWindow` | Choosing the shortcut, conflict check, priority consent |
+| `SetupWindow` | Installing, choosing the shortcut, conflict check, priority consent |
 | `Settings.cs` | Settings file, and **Start with Windows** |
-| `Hotkey.cs` | Shortcut text format, registering, conflict detection, Start menu entry |
+| `Hotkey.cs` | Shortcut text format, registering, conflict detection; creating Start menu and desktop links |
 | `KeyHook.cs` | Low-level keyboard hook |
-| `Updater.cs` | Check, download, verify and install updates |
+| `Updater.cs` | Check, download, verify and install updates; replacing an exe safely |
+| `Installer.cs` | Installing, and the installed apps entry |
 | `app.manifest` | Per-monitor scaling |
 | `Snipper.ico` | Icon |
+
+### Snipper.Unins
+
+| File | What it holds |
+|---|---|
+| `Program.cs` | The uninstaller |
+| `app.manifest` | States that no administrator is needed |
 
 ### Elsewhere
 
@@ -89,6 +109,7 @@ A second copy signals the first through the named event `Local\Snipper.Open` and
 | `Snipper.Tests/Program.cs` | All automated tests |
 | `.github/workflows/release.yml` | Builds and publishes a release when a version tag is pushed |
 | `Snipper.slnx` | Solution file |
+| `LICENSE`, `THIRD-PARTY-NOTICES.md` | GPL-3.0, and the licences of components |
 | `CLAUDE.md` | Instructions for AI coding assistants working here |
 
 ## Dependencies

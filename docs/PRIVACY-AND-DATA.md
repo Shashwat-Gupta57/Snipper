@@ -1,6 +1,6 @@
 # Privacy and data
 
-Everything Snipper reads, keeps, writes or sends. Describes version 1.2.0.
+Everything Snipper reads, keeps, writes or sends. Describes version 1.3.0.
 
 **In short:** no account, no analytics, no telemetry, no log files and no crash reports. Captures are written only to your computer. The only server Snipper contacts is GitHub, for updates.
 
@@ -34,13 +34,15 @@ Snipper writes to the clipboard when a capture is set to *Copy* or *Copy and sav
 | `Pictures\Snipper\Snip <date time>.png` | Screenshots. Folder can be changed. | Never by Snipper |
 | `Videos\Snipper\Recording <date time>.mp4` | Recordings. Folder can be changed. | Never by Snipper, except a failed recording that holds nothing |
 | `%TEMP%\Snipper\Recording *.mp4` | Videos set to *Copy* only, so there is a file to paste | At the next start after they are a day old |
+| `%LOCALAPPDATA%\Programs\Snipper\Snipper.exe` and `unins.exe` | The installed program, 77 MB and 18 KB | By uninstalling |
 | `%APPDATA%\Snipper\settings.json` | The settings window's choices, including the two folder paths | Never by Snipper |
 | `%APPDATA%\Snipper\shortcut.txt` | The shortcut, and `priority` on a second line if chosen | Never by Snipper |
 | `%LOCALAPPDATA%\Snipper\update\Snipper.exe` | A downloaded update | 10 seconds after the new version starts |
 | `Snipper.exe.old`, next to the exe | The previous version, during an update | 10 seconds after the new version starts |
 | `Snipper.exe.probe`, next to the exe | Empty file, to check that the folder can be written | Immediately |
-| `%TEMP%\.net\Snipper\<id>\` | Five native Windows UI libraries the .NET runtime unpacks from the exe, about 8 MB per version | Never by Snipper. Old versions' folders can be deleted. |
-| Start menu `Programs\Snipper.lnk` | Start menu entry, added on first start | Never by Snipper. If you delete it, it is not added again. |
+| `%TEMP%\.net\Snipper\<id>\` | Five native Windows UI libraries the .NET runtime unpacks from the exe, about 8 MB per version | By uninstalling. Old versions' folders can be deleted. |
+| Start menu `Programs\Snipper.lnk` | Start menu entry, added when installing | By uninstalling. If you delete it, updates do not add it again. |
+| Desktop `Snipper.lnk` | Only if chosen when installing | The same |
 
 **Cloud folders:** if your Pictures or Videos folder is synchronised, for example by OneDrive, captures saved there are uploaded by that service. Change the folder in settings to avoid this.
 
@@ -67,6 +69,7 @@ A file that can't be read is ignored and the defaults are used. The toolbar's la
 | Value | When |
 |---|---|
 | `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\Snipper` | Only while **Start with Windows** is on. Holds the exe's path. |
+| `HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\Snipper` | While installed. Name, version, publisher, size, and the paths of the program and uninstaller. |
 
 Nothing else is written, and nothing needs administrator rights.
 
@@ -100,6 +103,4 @@ At 1920×1200, 60 fps, H.264, High that is 17 Mbit/s, or up to about 130 MB per 
 
 ## Removing Snipper
 
-1. Turn off **Start with Windows**, then press **Quit Snipper**, both in settings.
-2. Delete `Snipper.exe`, `Programs\Snipper.lnk`, and the `Snipper` folders in `%APPDATA%`, `%LOCALAPPDATA%` and `%TEMP%`, and `%TEMP%\.net\Snipper`.
-3. Keep or delete your captures.
+Uninstall it in Windows Settings, Apps, Installed apps. Captures and settings are kept; see [Installing](INSTALLING.md#uninstalling) for the full list. To remove the settings too, delete `%APPDATA%\Snipper`.

@@ -50,6 +50,7 @@ public partial class SettingsWindow : Window
         AutomationProperties.SetLiveSetting(updateText, AutomationLiveSetting.Polite);
         updateButton = Button("", "", () => UpdateClicked?.Invoke());
         Row($"Version {Updater.Current}", updateButton, updateText);
+        Row("Licence", new TextBlock { Text = "GPL-3.0. Free software, without any warranty." });
         Row("Snipper runs in the background", Button("Quit Snipper", "Quit Snipper", () => QuitClicked?.Invoke()));
     }
 

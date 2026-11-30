@@ -6,7 +6,7 @@ using System.Windows.Input;
 
 namespace Snipper.App;
 
-/// <summary>Asks for the shortcut: on first start, from the tray menu, or when the saved one is taken.</summary>
+/// <summary>Asks for the shortcut: when installing, from settings, or when the saved one is taken.</summary>
 public partial class SetupWindow : Window
 {
     static readonly Hotkey F6 = new(ModifierKeys.None, Key.F6);
@@ -23,14 +23,28 @@ public partial class SetupWindow : Window
     /// <summary>The key to press, which a laptop may turn into a different shortcut.</summary>
     public string SavedName { get; private set; } = "";
 
-    internal SetupWindow(Hotkey? current, HotkeyListener listener)
+    public bool WantsDesktop => Desktop.IsChecked == true;
+
+    internal SetupWindow(Hotkey? current, bool priority, HotkeyListener listener, bool install)
     {
         this.listener = listener;
         InitializeComponent();
         Choices.AddHandler(ToggleButton.CheckedEvent, new RoutedEventHandler((_, _) => OnChoice()));
         (current is null || current == F6 ? F6Choice : current == AltShiftS ? AltShiftSChoice : CustomChoice).IsChecked = true;
-        if (CustomChoice.IsChecked == true) Choose(current!);
-        // A hook, because key events never reach us for keys that Windows or another app has taken.
+        if (current is not null)
+        {
+            Choose(current);
+            Priority.IsChecked = priority;
+        }
+        if (install)
+        {
+            Title = "Install Snipper";
+            Heading.Text = "Install Snipper";
+            InstallText.Text = $"Installs for you only, in {Installer.Folder}. You can remove it in Windows Settings at any time. First, choose the shortcut that opens it.";
+            InstallText.Visibility = Desktop.Visibility = Visibility.Visible;
+            SaveButton.Content = "Install";
+            System.Windows.Automation.AutomationProperties.SetName(SaveButton, "Install");
+        }        // A hook, because key events never reach us for keys that Windows or another app has taken.
         hook = new KeyHook(OnKey);
         Activated += (_, _) => UpdateWaiting();
         Deactivated += async (_, _) => { UpdateWaiting(); await CheckStolenKey(); };

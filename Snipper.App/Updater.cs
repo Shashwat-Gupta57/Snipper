@@ -26,7 +26,7 @@ static class Updater
 
     public static Version Current { get; } = Three(Assembly.GetExecutingAssembly().GetName().Version!);
 
-    static Version Three(Version v) => new(v.Major, v.Minor, Math.Max(0, v.Build));
+    internal static Version Three(Version v) => new(v.Major, v.Minor, Math.Max(0, v.Build));
 
     static HttpClient NewClient()
     {
@@ -105,29 +105,41 @@ static class Updater
     /// <summary>Runs in the downloaded exe: takes the old one's place and starts it, or puts the old one back.</summary>
     public static void Install(string target, int oldProcess)
     {
-        var old = target + ".old";
         try
         {
-            try
-            {
-                using var p = Process.GetProcessById(oldProcess);
-                if (!p.WaitForExit(30_000)) throw new IOException("Snipper didn't close in time.");
-            }
-            catch (ArgumentException) { } // already gone
-
-            Retry(() => File.Move(target, old, overwrite: true)); // antivirus may still hold the file
-            try { Retry(() => File.Copy(Target, target, overwrite: true)); }
-            catch
-            {
-                File.Move(old, target, overwrite: true);
-                throw;
-            }
+            if (!WaitForExit(oldProcess)) throw new IOException("Snipper didn't close in time.");
+            Replace(Target, target);
             Process.Start(target, [UpdatedArgument]).Dispose();
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
         {
             MessageBox.Show($"The update could not be installed: {e.Message}\n\nYour current version still works.", "Snipper", MessageBoxButton.OK, MessageBoxImage.Error);
             if (File.Exists(target)) Process.Start(target)?.Dispose();
+        }
+    }
+
+    public static bool WaitForExit(int process)
+    {
+        try
+        {
+            using var p = Process.GetProcessById(process);
+            return p.WaitForExit(30_000);
+        }
+        catch (ArgumentException) { return true; } // already gone
+    }
+
+    /// <summary>Copies an exe over another, and puts the old one back if that fails.</summary>
+    public static void Replace(string source, string target)
+    {
+        var old = target + ".old";
+        bool existed = File.Exists(target);
+        if (existed) Retry(() => File.Move(target, old, overwrite: true)); // antivirus may still hold the file
+        try { Retry(() => File.Copy(source, target, overwrite: true)); }
+        catch
+        {
+            if (existed) File.Move(old, target, overwrite: true);
+            else File.Delete(target);
+            throw;
         }
     }
 
