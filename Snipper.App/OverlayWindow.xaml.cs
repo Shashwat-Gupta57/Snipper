@@ -18,6 +18,7 @@ public partial class OverlayWindow : Window
     (int X, int Y)? dragStart;
     Int32Rect? highlight; // physical desktop pixels
     nint hoverWindow;
+    readonly RectangleGeometry screen = new(), hole = new(Rect.Empty);
 
     public event Action? Cancelled;
     public event Action? SettingsRequested;
@@ -29,6 +30,8 @@ public partial class OverlayWindow : Window
         (this.monitor, this.frozen, this.windows, HasToolbar) = (monitor, frozen, windows, hasToolbar);
         InitializeComponent();
         Frozen.Source = frozen;
+        Dim.Data = new GeometryGroup { FillRule = FillRule.EvenOdd, Children = { screen, hole } };
+        Outline.Data = hole;
         Toolbar.Visibility = hasToolbar ? Visibility.Visible : Visibility.Collapsed;
 
         (Options.Video ? VideoButton : PhotoButton).IsChecked = true;
@@ -38,6 +41,21 @@ public partial class OverlayWindow : Window
         // Not Click: screen readers select radio buttons without clicking them.
         Bar.AddHandler(System.Windows.Controls.Primitives.ToggleButton.CheckedEvent, new RoutedEventHandler(OnOption));
         ApplyOptions();
+
+        if (!Options.Video)
+        {
+            DurationsClip.Width = 0;
+            Durations.Visibility = Visibility.Collapsed;
+            Durations.Opacity = 0;
+        }
+        Motion.BeforeDrop(Bar, Dim, Hint);
+        // Not Loaded: the first frame takes longest, and would swallow the start of the movement.
+        ContentRendered += (_, _) =>
+        {
+            Motion.Drop(Bar, Items.Children.OfType<FrameworkElement>().SelectMany(i => i == DurationsClip ? Durations.Children.OfType<FrameworkElement>() : [i]));
+            Motion.Fade(Dim, 0, 1, 220);
+            Motion.Fade(Hint, 0, 1, 400);
+        };
 
         SourceInitialized += (_, _) => Place();
         // Landing on a monitor with another scale makes WPF resize the window, so put it back.
@@ -60,7 +78,14 @@ public partial class OverlayWindow : Window
 
     void OnOption(object sender, RoutedEventArgs e)
     {
+        bool wasVideo = Options.Video;
         Options.Video = VideoButton.IsChecked == true;
+        if (wasVideo != Options.Video)
+        {
+            Bar.BeginAnimation(WidthProperty, null); // still opening: follow the content from here
+            Bar.Width = double.NaN;
+            Motion.Reveal(DurationsClip, Durations, Options.Video, () => Options.Video);
+        }
         Options.Shape = WindowButton.IsChecked == true ? Shape.Window : ScreenButton.IsChecked == true ? Shape.Screen : Shape.Area;
         if (Durations.Children.OfType<RadioButton>().FirstOrDefault(b => b.IsChecked == true) is { } chosen)
             Options.Seconds = int.Parse((string)chosen.Tag);
@@ -69,8 +94,7 @@ public partial class OverlayWindow : Window
 
     void ApplyOptions()
     {
-        Durations.Visibility = Options.Video ? Visibility.Visible : Visibility.Collapsed;
-        Hint.Text = (Options.Shape, Options.Video) switch
+        var hint = (Options.Shape, Options.Video) switch
         {
             (Shape.Area, false) => "Drag to select an area",
             (Shape.Area, true) => "Drag to select an area. Recording starts when you let go.",
@@ -79,8 +103,24 @@ public partial class OverlayWindow : Window
             (_, false) => "Click anywhere to capture this screen",
             (_, true) => "Click anywhere to start recording this screen",
         };
+        if (hint != Hint.Text)
+        {
+            Hint.Text = hint;
+            Motion.Fade(Hint, 0.2, 1, 250);
+        }
         highlight = null;
         Draw();
+    }
+
+    /// <summary>Leaves the way it came. The window is closed by the caller.</summary>
+    public Task Retract()
+    {
+        IsHitTestVisible = false;
+        highlight = null;
+        Draw();
+        Motion.Fade(Dim, 1, 0, 300);
+        Motion.Fade(Hint, 1, 0, 100);
+        return Motion.Retract(Bar);
     }
 
     void OnSettings(object sender, RoutedEventArgs e) => SettingsRequested?.Invoke();
@@ -146,27 +186,26 @@ public partial class OverlayWindow : Window
 
     void Draw()
     {
-        var all = new Rect(0, 0, ActualWidth, ActualHeight);
-        var hole = Rect.Empty;
+        screen.Rect = new Rect(0, 0, ActualWidth, ActualHeight);
+        var area = Rect.Empty;
         if (highlight is { } h)
         {
             double scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
-            hole = new Rect((h.X - monitor.Bounds.X) / scale, (h.Y - monitor.Bounds.Y) / scale, h.Width / scale, h.Height / scale);
-            hole.Intersect(all);
+            area = new Rect((h.X - monitor.Bounds.X) / scale, (h.Y - monitor.Bounds.Y) / scale, h.Width / scale, h.Height / scale);
+            area.Intersect(screen.Rect);
         }
-        bool show = !hole.IsEmpty;
-        Dim.Data = show
-            ? new CombinedGeometry(GeometryCombineMode.Exclude, new RectangleGeometry(all), new RectangleGeometry(hole))
-            : new RectangleGeometry(all);
-        Outline.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        if (Options.Shape == Shape.Window) Motion.MoveTo(hole, area);
+        else
+        {
+            // A dragged area follows the mouse exactly.
+            hole.BeginAnimation(RectangleGeometry.RectProperty, null);
+            hole.Rect = area;
+        }
+        bool show = !area.IsEmpty;
         SizeTag.Visibility = show && Options.Shape == Shape.Area ? Visibility.Visible : Visibility.Collapsed;
-        if (!show) return;
-        Canvas.SetLeft(Outline, hole.X);
-        Canvas.SetTop(Outline, hole.Y);
-        (Outline.Width, Outline.Height) = (hole.Width, hole.Height);
-        SizeText.Text = $"{highlight!.Value.Width} × {highlight.Value.Height}";
-        Canvas.SetLeft(SizeTag, hole.X);
-        Canvas.SetTop(SizeTag, hole.Y > 32 ? hole.Y - 30 : hole.Y + 6);
+        if (!show) return;        SizeText.Text = $"{highlight!.Value.Width} × {highlight.Value.Height}";
+        Canvas.SetLeft(SizeTag, area.X);
+        Canvas.SetTop(SizeTag, area.Y > 32 ? area.Y - 30 : area.Y + 6);
     }
 
     [DllImport("user32")] static extern bool SetWindowPos(nint hwnd, nint after, int x, int y, int w, int h, uint flags);

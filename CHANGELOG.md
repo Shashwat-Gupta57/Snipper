@@ -2,6 +2,14 @@
 
 Only versions from 1.2.0 on are published as releases. Earlier ones were local builds.
 
+## 2.0.0 (2026-11-30)
+
+- New look and motion: an island that drops from the top, opens, changes width and leaves with spring animations; icons that pop in; a highlight that glides between windows
+- Screenshot and recording results use the same island
+- Much less memory: about 50 MB at rest instead of about 300 MB. The exe is larger, 176 MB.
+- Faster repeated opening
+- Fixed: the result bar stayed open after clicking Stop
+
 ## 1.3.0 (2026-11-30)
 
 - Installs itself for the current user, with an optional desktop shortcut

@@ -23,6 +23,8 @@
 | 17 | Occasional drop in distinct frames in tests | Unexplained, see [Testing](TESTING.md#still-open) | |
 | 18 | The release build reports two warnings | Old Node.js in two GitHub actions, and a Windows API check the code makes in a way the analyser doesn't recognise | |
 | 19 | While uninstalling, a Snipper running from another place is not closed | Only the installed copy is asked to quit | Quit it yourself |
+| 20 | The exe is 176 MB | Not compressed, to use less memory | |
+| 21 | The first opening after starting takes about 0.6 s, and 0.2 s after a rest | Code and graphics driver are loaded then | |
 
 ## Solved limits
 
@@ -35,6 +37,9 @@
 
 | Bug | Cause | Fixed in | Found by |
 |---|---|---|---|
+| About 300 MB of memory after use | Compressed exe, a full graphics driver for the toolbar, a new GPU device for every capture | 2.0.0 | A user |
+| The result bar stayed open after clicking Stop | It kept the keyboard focus and waited for it to leave | 2.0.0 | Test |
+| The recording bar appeared late | Preparing the recorder blocked the interface | 2.0.0 | Test |
 | Sound had gaps, weak bass and unclear voices | Windows sends empty packets with timestamp 0 between real ones. Each was taken for a time jump, so every 10 ms piece was placed by its jittery timestamp. | 1.1.1 | A user |
 | Area selection did nothing | Releasing the mouse raises another mouse move, which cleared the selection | before 1.0 | Test |
 | Area came out too small | The cursor was asked for its position instead of using the mouse event's own | before 1.0 | Test |

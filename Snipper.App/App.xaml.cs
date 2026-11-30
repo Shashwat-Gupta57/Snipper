@@ -22,7 +22,7 @@ public partial class App : Application
     Update? update;
     Forms.ToolStripMenuItem? updateItem;
     Action? balloonClick;
-    bool priority, opening, exiting, updating, installDeclined;
+    bool priority, opening, exiting, updating, installDeclined, dismissing;
     const string OpenEvent = @"Local\Snipper.Open", QuitEvent = @"Local\Snipper.Quit";
 
     protected override void OnStartup(StartupEventArgs e)
@@ -46,6 +46,9 @@ public partial class App : Application
             return;
         }
 
+        // Drawn by the processor: a graphics driver costs over 100 MB, and the island is small. Capturing still uses the GPU.
+        RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
+        Motion.AnimateButtons();
         openSignal = new EventWaitHandle(false, EventResetMode.AutoReset, OpenEvent, out bool first);
         if (!first && Installer.NeedsInstall)
         {
@@ -153,7 +156,7 @@ public partial class App : Application
         {
             var frozen = await Screenshot.CaptureAsync(CaptureTarget.Screen(monitor.Handle), Settings.Current.ScreenshotPointer);
             var overlay = new OverlayWindow(monitor, frozen, windows, monitor.Contains(cursor.X, cursor.Y));
-            overlay.Cancelled += CloseOverlays;
+            overlay.Cancelled += Dismiss;
             overlay.SettingsRequested += () => OpenSettings(reopen: true);
             overlay.Selected += OnSelected;
             overlays.Add(overlay);
@@ -317,6 +320,15 @@ public partial class App : Application
         else Shutdown();
     }
 
+    async void Dismiss()
+    {
+        if (dismissing) return;
+        dismissing = true;
+        await Task.WhenAll(overlays.Select(o => o.Retract()));
+        dismissing = false;
+        CloseOverlays();
+    }
+
     void CloseOverlays()
     {
         foreach (var o in overlays.ToList()) o.Close();
@@ -369,8 +381,10 @@ public partial class App : Application
             var path = NewFile(o.AfterVideo == After.Copy ? CopiesFolder : o.VideoFolder, "Recording", "mp4");
             using var stop = new CancellationTokenSource();
             pill.ShowRecording(duration, stop);
-            var result = await Recorder.RecordAsync(target, path, duration, new(o.Fps, o.Codec, o.Quality, o.Sound, o.VideoPointer), stop.Token,
-                () => pill.Dispatcher.BeginInvoke(pill.StartClock));
+            var options = new RecordingOptions(o.Fps, o.Codec, o.Quality, o.Sound, o.VideoPointer);
+            // Off this thread: preparing the recorder would hold up the island's movement.
+            var result = await Task.Run(() => Recorder.RecordAsync(target, path, duration, options, stop.Token,
+                () => pill.Dispatcher.BeginInvoke(pill.StartClock)));
             bool copied = o.AfterVideo != After.Save && TryCopy(() => Clipboard.SetFileDropList([path]));
             if (o.AfterVideo == After.Copy && !copied)
             {
