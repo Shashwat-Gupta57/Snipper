@@ -2,11 +2,11 @@
 
 ## Installing
 
-There is no separate installer: `Snipper.exe` installs itself. The first time it runs, it asks for a shortcut and whether to add a desktop shortcut. **Install** then:
+There is no separate installer: `Snipper.exe` installs itself. The first time it runs, it asks for a shortcut, whether to start with Windows (ticked) and whether to add a desktop shortcut (not ticked). **Install** then:
 
 1. copies itself to `%LOCALAPPDATA%\Programs\Snipper\Snipper.exe`
 2. writes `unins.exe` beside it
-3. adds the Start menu entry, and the desktop shortcut if chosen
+3. adds the Start menu entry, and **Start with Windows** and the desktop shortcut if chosen
 4. adds Snipper to Windows Settings, Apps, Installed apps
 5. starts the installed copy and closes
 
@@ -18,7 +18,7 @@ It installs for the current Windows user and never needs an administrator. The d
 | You press Cancel on a first start | Nothing is written; it asks again next time |
 | You press Cancel but Snipper was used before | It runs from where it is until it quits, and offers again next time |
 | The same or a newer version is installed | The installed copy opens |
-| An older version is installed | It is replaced. Settings stay, and deleted shortcuts stay deleted. |
+| An older version is installed | It is replaced. Settings and **Start with Windows** stay as they are, and deleted shortcuts stay deleted. |
 | Another copy is running | It is asked to quit, saving any recording. Versions before 1.3 can't be asked, so you are told to quit it. |
 | Installing fails | The reason is shown and it runs from where it is |
 

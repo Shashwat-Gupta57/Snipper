@@ -83,7 +83,7 @@ public partial class App : Application
         if (installed is not null)
         {
             // This is a newer download. Settings and links stay as they are.
-            if (TryInstall(firstTime: false, desktop: false)) return;
+            if (TryInstall(firstTime: false, desktop: false, autostart: null)) return;
         }
         listener = new HotkeyListener(OnHotkey);
 
@@ -204,7 +204,7 @@ public partial class App : Application
             {
                 (hotkey, priority) = (done.Saved, done.SavedPriority);
                 hotkey.Save(priority);
-                if (Installer.NeedsInstall && !installDeclined && TryInstall(firstTime: true, done.WantsDesktop)) return;
+                if (Installer.NeedsInstall && !installDeclined && TryInstall(firstTime: true, done.WantsDesktop, done.WantsAutostart)) return;
                 settings?.ShowShortcut(hotkey);
                 Notify("Snipper is ready", $"Press {done.SavedName} to capture. Snipper stays in the notification area.");
             }
@@ -218,11 +218,11 @@ public partial class App : Application
     }
 
     /// <summary>Installs and hands over to the installed copy. On failure Snipper keeps running from where it is.</summary>
-    bool TryInstall(bool firstTime, bool desktop)
+    bool TryInstall(bool firstTime, bool desktop, bool? autostart)
     {
         try
         {
-            Installer.Install(firstTime, desktop);
+            Installer.Install(firstTime, desktop, autostart);
             Installer.StartInstalled(Installer.InstalledArgument);
             exiting = true;
             Shutdown();

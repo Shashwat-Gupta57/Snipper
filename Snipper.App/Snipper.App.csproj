@@ -6,7 +6,7 @@
     <SupportedOSPlatformVersion>10.0.22000.0</SupportedOSPlatformVersion>
     <AssemblyName>Snipper</AssemblyName>
     <RootNamespace>Snipper.App</RootNamespace>
-    <Version>2.1.0</Version>
+    <Version>2.1.1</Version>
     <Product>Snipper</Product>
     <AssemblyTitle>Snipper</AssemblyTitle>
     <PackageLicenseExpression>GPL-3.0-only</PackageLicenseExpression>

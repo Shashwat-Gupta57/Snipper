@@ -21,6 +21,7 @@
                   VerticalContentAlignment="Center" AutomationProperties.Name="Give Snipper priority">
             <TextBlock x:Name="PriorityText" TextWrapping="Wrap" />
         </CheckBox>
+        <CheckBox x:Name="StartWithWindows" Content="Start with Windows" IsChecked="True" Margin="0,14,0,0" FontSize="13" Visibility="Collapsed" />
         <CheckBox x:Name="Desktop" Content="Add a desktop shortcut" Margin="0,14,0,0" FontSize="13" Foreground="{StaticResource Text}"
                   VerticalContentAlignment="Center" Visibility="Collapsed" />
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,-2,0">

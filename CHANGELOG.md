@@ -2,6 +2,10 @@
 
 Only versions from 1.2.0 on are published as releases. Earlier ones were local builds.
 
+## 2.1.1 (not released yet)
+
+- **Start with Windows** can be chosen when installing, and is on unless you untick it
+
 ## 2.1.0 (2026-11-30)
 
 - Position: Snipper can appear from the top, bottom, left or right edge. Left and right are vertical.
