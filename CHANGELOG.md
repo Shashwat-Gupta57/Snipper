@@ -2,7 +2,7 @@
 
 Only versions from 1.2.0 on are published as releases. Earlier ones were local builds.
 
-## 2.2.0 (not released yet)
+## 2.2.0 (2026-12-01)
 
 - Editor: **Edit** on a screenshot's result grows it into an editor with crop, draw, highlight, arrow, box, text, blur, undo and redo
 - Results show a small picture of the capture. Clicking one enlarges it to 400 on its longer side.
@@ -15,7 +15,7 @@ Only versions from 1.2.0 on are published as releases. Earlier ones were local b
 - Fixed: a result that was only copied never closed by itself
 - Less memory in use. The exe is 188 MB.
 
-## 2.1.1 (not released)
+## 2.1.1 (not published)
 
 - **Start with Windows** can be chosen when installing, and is on unless you untick it
 
