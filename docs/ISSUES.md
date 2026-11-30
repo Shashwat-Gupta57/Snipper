@@ -18,10 +18,18 @@
 | 12 | The update check can't be turned off | Not built | Block it in a firewall |
 | 13 | The exe is not signed, so Windows may warn, and updates are trusted through GitHub alone | No certificate. The checksum protects against damaged downloads, not against someone who controls the repository. | |
 | 14 | Folders from old versions stay in `%TEMP%\.net\Snipper` | .NET unpacks libraries there | Delete them |
-| 15 | Start menu entry and **Start with Windows** break if the exe is moved | They hold its path | Start it once from the new place |
-| 16 | Not listed in Windows' installed apps | It is a single exe without an installer | See [removing Snipper](PRIVACY-AND-DATA.md#removing-snipper) |
+| 15 | A copy that was not installed breaks **Start with Windows** when moved | It holds its path | Install it |
+| 16 | A copy run without installing offers to install at every start | By design | Install it |
 | 17 | Occasional drop in distinct frames in tests | Unexplained, see [Testing](TESTING.md#still-open) | |
 | 18 | The release build reports two warnings | Old Node.js in two GitHub actions, and a Windows API check the code makes in a way the analyser doesn't recognise | |
+| 19 | While uninstalling, a Snipper running from another place is not closed | Only the installed copy is asked to quit | Quit it yourself |
+
+## Solved limits
+
+| Limit | Solved in |
+|---|---|
+| Not listed in Windows' installed apps, removed by hand | 1.3.0 |
+| Start menu entry broke if the exe was moved | 1.3.0 |
 
 ## Fixed
 

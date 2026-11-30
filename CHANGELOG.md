@@ -2,6 +2,13 @@
 
 Only versions from 1.2.0 on are published as releases. Earlier ones were local builds.
 
+## 1.3.0 (not released yet)
+
+- Installs itself for the current user, with an optional desktop shortcut
+- Uninstaller, also from Windows Settings. Captures and settings are kept.
+- Newer downloads replace an installed older version
+- Licensed under GPL-3.0
+
 ## 1.2.0 (2026-11-30)
 
 - Update check, notification and one-click update

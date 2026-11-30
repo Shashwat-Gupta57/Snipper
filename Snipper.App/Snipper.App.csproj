@@ -6,7 +6,10 @@
     <SupportedOSPlatformVersion>10.0.22000.0</SupportedOSPlatformVersion>
     <AssemblyName>Snipper</AssemblyName>
     <RootNamespace>Snipper.App</RootNamespace>
-    <Version>1.2.0</Version>
+    <Version>1.3.0</Version>
+    <Product>Snipper</Product>
+    <AssemblyTitle>Snipper</AssemblyTitle>
+    <PackageLicenseExpression>GPL-3.0-only</PackageLicenseExpression>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <UseWPF>true</UseWPF>
@@ -29,6 +32,9 @@
   <ItemGroup>
     <ProjectReference Include="..\Snipper.Core\Snipper.Core.csproj" />
     <InternalsVisibleTo Include="Snipper.Tests" />
+    <!-- Carried inside Snipper.exe and written out when installing. -->
+    <ProjectReference Include="..\Snipper.Unins\Snipper.Unins.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" UndefineProperties="RuntimeIdentifier;SelfContained;TargetFramework" />
+    <EmbeddedResource Include="..\Snipper.Unins\bin\$(Configuration)\net48\unins.exe" LogicalName="unins.exe" />
   </ItemGroup>
 
   <ItemGroup>

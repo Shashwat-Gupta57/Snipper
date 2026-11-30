@@ -11,7 +11,17 @@ git tag v1.3.0
 git push origin v1.3.0
 ```
 
-[release.yml](../.github/workflows/release.yml) then builds `Snipper.exe` on GitHub's computers, attaches it to a draft release, and publishes the draft. The version in the exe comes from the tag. The automated tests are not run there, because they need a real screen and sound device. Run them first.
+[release.yml](../.github/workflows/release.yml) then builds `Snipper.exe` on GitHub's computers, attaches it with the licence files to a draft release, and publishes the draft. The version in the exe comes from the tag. The automated tests are not run there, because they need a real screen and sound device. Run them first.
+
+## Local copies for testing
+
+Each version is also built into its own folder, so it can be tried without downloading. Git ignores `dist`.
+
+```
+dotnet publish Snipper.App -c Release -p:DebugType=none -o dist/1.3.0
+```
+
+Running one offers to install it, or replaces an older installed version.
 
 ## What users see
 
@@ -30,11 +40,12 @@ Snipper asks GitHub for the newest release at start and every 12 hours. When it 
 5. The new exe renames the old one to `Snipper.exe.old`, copies itself into its place and starts it. If that fails, the old exe is put back, started, and the reason is shown.
 6. Ten seconds later the new version deletes the old one and the download.
 
-Snipper is one file, so this replaces all of it. Settings, shortcut and captures are untouched.
+Snipper is one file, so this replaces all of it, and the new version rewrites `unins.exe` and the installed apps entry when it starts. Settings, shortcut and captures are untouched.
 
 ## Limits
 
-- Versions before 1.2.0 have no updater. Download 1.2.0 by hand once.
+- Versions before 1.2.0 have no updater. Download a newer one by hand once.
+- A 1.2.0 copy updates itself where it is, and the new version then offers to install.
 - If power is lost during step 5, `Snipper.exe` may be damaged. Rename `Snipper.exe.old` back.
 - Whoever controls this repository controls the updates. The exe is not signed.
 - Going back to an older version is done by downloading it by hand. Snipper will then offer the newer one.

@@ -121,19 +121,13 @@ static class Shortcuts
 {
     static dynamic Shell() => Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell")!)!;
 
-    /// <summary>Puts Snipper in the Start menu, so Windows search finds it, or updates the entry if the exe has moved.</summary>
-    public static void AddToStartMenu(bool firstStart)
+    public static void Create(Environment.SpecialFolder folder, string target)
     {
-        var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "Snipper.lnk");
-        // Someone who deleted the entry later doesn't want it back.
-        if (!firstStart && !File.Exists(path)) return;
-        var link = Shell().CreateShortcut(path);
-        if (string.Equals((string)link.TargetPath, Environment.ProcessPath, StringComparison.OrdinalIgnoreCase)) return;
-        link.TargetPath = Environment.ProcessPath;
+        var link = Shell().CreateShortcut(Path.Combine(Environment.GetFolderPath(folder), "Snipper.lnk"));
+        link.TargetPath = target;
         link.Description = "Take screenshots and record the screen";
         link.Save();
     }
-
     /// <summary>Name of a shortcut file that has this key assigned in its properties.</summary>
     public static string? FindByKey(Hotkey h)
     {

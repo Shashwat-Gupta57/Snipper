@@ -34,7 +34,7 @@ Needs ffmpeg and ffprobe on the PATH. **The tests open windows, record your whol
 | sound: no gaps, repeats or clicks | Compared with an independent copy of the sound | Pass, 7 of 7 runs since the fix |
 | error: failed recording leaves no empty file | Clean-up | Pass |
 
-"Last result" is the most recent run of that test. The whole list last passed together, 3 times in a row, before the sound fix in 1.1.1. The tests have not been rerun as a whole on 1.2.0, whose recording code is the same as 1.1.1.
+"Last result" is the most recent run of that test. The whole list last passed together, 3 times in a row, before the sound fix in 1.1.1. The tests have not been rerun as a whole on 1.2.0, nor on 1.3.0. The recording code has not changed since 1.1.1. The shortcut and update tests pass on 1.3.0.
 
 ## Measured results
 
@@ -71,12 +71,29 @@ Run with throwaway scripts that drove the real program; they are not in the repo
 - Copy only, save, copy and save (screenshots: not with *Save* alone)
 - Second copy, quiet start, damaged settings files, Exit while recording
 - Running without .NET installed
-- Update: one click, tray item, damaged download refused, unwritable folder, Quit. Run on 1.2.0 code with a local server in place of GitHub.
+- Install, upgrade and uninstall, on 1.3.0 code: see below
+- Update: one click, tray item, damaged download refused, unwritable folder, Quit. Run on 1.2.0 code with a local server in place of GitHub. On 1.3.0, an installed copy updating itself and a 1.2.0 copy moving to an installed 1.3.0 were run the same way.
 
 The published 1.2.0 exe was downloaded and its checksum matches GitHub's. It was **not** started as part of testing.
 
-## Failures
+### Installing and uninstalling (1.3.0)
 
+| Case | Result |
+|---|---|
+| First install with desktop shortcut: files, links, installed apps entry, shortcut key | Pass |
+| The same download again opens the installed copy | Pass |
+| Newer download replaces the installed version; a deleted desktop link stays deleted | Pass |
+| Older download leaves the newer version alone | Pass |
+| Uninstall during a recording: recording saved, program gone, settings and captures kept | Pass |
+| Reinstall finds the settings; Cancel runs without installing | Pass |
+| No desktop shortcut unless chosen; a desktop link of the same name to another program survives | Pass |
+| Uninstaller refuses to run from another folder; answering No removes nothing | Pass |
+| Uninstall with a damaged Snipper.exe | Pass |
+| A 1.2.0 copy is running: the user is told to quit it, nothing is changed | Pass |
+
+Run on a separate copy with its own name and folders. **Not tested:** starting the uninstaller from Windows Settings itself, install failures (full disk, blocked folder), other Windows accounts, and the published 1.3.0 exe.
+
+## Failures
 ### Still open
 
 | Failure | What is known |

@@ -24,6 +24,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create $env:GITHUB_REF_NAME dist/Snipper.exe --draft --title "Snipper $($env:GITHUB_REF_NAME.TrimStart('v'))" --generate-notes
+          gh release create $env:GITHUB_REF_NAME dist/Snipper.exe LICENSE THIRD-PARTY-NOTICES.md --draft --title "Snipper $($env:GITHUB_REF_NAME.TrimStart('v'))" --generate-notes
           if ($LASTEXITCODE) { exit 1 }
           gh release edit $env:GITHUB_REF_NAME --draft=false --latest

@@ -4,7 +4,8 @@
         Title="Snipper shortcut" Width="460" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterScreen"
         Background="{StaticResource Panel}" Foreground="{StaticResource Text}" FontFamily="Segoe UI Variable Text, Segoe UI" UseLayoutRounding="True">
     <StackPanel Margin="24">
-        <TextBlock Text="Choose your shortcut" FontSize="20" FontWeight="SemiBold" />
+        <TextBlock x:Name="Heading" Text="Choose your shortcut" FontSize="20" FontWeight="SemiBold" />
+        <TextBlock x:Name="InstallText" FontSize="13" TextWrapping="Wrap" Margin="0,6,0,14" Visibility="Collapsed" />
         <TextBlock Margin="0,6,0,16" FontSize="13" TextWrapping="Wrap"
                    Text="Press it anywhere to take a screenshot or record. While it is in use, other apps won't receive it." />
         <StackPanel x:Name="Choices" Orientation="Horizontal" Margin="-2,0,0,0">
@@ -17,10 +18,12 @@
                   VerticalContentAlignment="Center" AutomationProperties.Name="Give Snipper priority">
             <TextBlock x:Name="PriorityText" TextWrapping="Wrap" />
         </CheckBox>
+        <CheckBox x:Name="Desktop" Content="Add a desktop shortcut" Margin="0,14,0,0" FontSize="13" Foreground="{StaticResource Text}"
+                  VerticalContentAlignment="Center" Visibility="Collapsed" />
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,-2,0">
             <Button Content="Cancel" Click="OnCancel" AutomationProperties.Name="Cancel" />
             <Border Background="{StaticResource Line}" CornerRadius="5" Margin="6,0,2,0">
-                <Button Content="Save shortcut" Margin="0" Click="OnSave" AutomationProperties.Name="Save shortcut" />
+                <Button x:Name="SaveButton" Content="Save shortcut" Margin="0" Click="OnSave" AutomationProperties.Name="Save shortcut" />
             </Border>
         </StackPanel>
     </StackPanel>

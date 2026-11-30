@@ -2,7 +2,7 @@
 
 Screenshots and screen recording for Windows 11, in one exe. Pick an area, a window or a whole screen, then take a picture or record it at up to 120 fps. Frames stay on the GPU from capture to encoder.
 
-**[Download Snipper.exe](https://github.com/Shashwat-Gupta57/Snipper/releases/latest)**. Nothing else needs installing. The exe is not code-signed, so Windows may warn you the first time.
+**[Download Snipper.exe](https://github.com/Shashwat-Gupta57/Snipper/releases/latest)**. Run it and it installs itself for you, without administrator rights. The exe is not code-signed, so Windows may warn you the first time.
 
 ## What it does
 
@@ -21,6 +21,7 @@ Screenshots and screen recording for Windows 11, in one exe. Pick an area, a win
 
 | Document | What is in it |
 |---|---|
+| [Installing](docs/INSTALLING.md) | What installing and uninstalling do |
 | [Privacy and data](docs/PRIVACY-AND-DATA.md) | Every file, registry value, network request, key press and clipboard use; memory and disk use |
 | [Architecture](docs/ARCHITECTURE.md) | How it works, and an index of every file in the code |
 | [Testing](docs/TESTING.md) | What is tested, every result including failures, and what has never been tested |
@@ -36,8 +37,8 @@ Needs the [.NET 10 SDK](https://dotnet.microsoft.com/download).
 dotnet publish Snipper.App -c Release -o dist
 ```
 
-This makes `dist\Snipper.exe`. To run the tests, read the warnings in [Testing](docs/TESTING.md) first: they open windows, record your screen and play quiet sounds.
+This makes `dist\Snipper.exe`. The first build downloads the packages, including the .NET Framework reference assemblies for the uninstaller. To run the tests, read the warnings in [Testing](docs/TESTING.md) first: they open windows, record your screen and play quiet sounds.
 
 ## Licence
 
-No licence has been chosen yet. Until one is added, the code can be read here but default copyright applies.
+[GPL-3.0](LICENSE). You may use, study, share and change Snipper; if you share a changed version, it must stay under the same licence. It comes without any warranty. Components by others are listed in [third-party notices](THIRD-PARTY-NOTICES.md).
