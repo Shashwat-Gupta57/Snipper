@@ -2,6 +2,10 @@
 
 Only versions from 1.2.0 on are published as releases. Earlier ones were local builds.
 
+## 2.2.1 (not released yet)
+
+- Updating shows a spinner and "Connecting…" the moment it is clicked, and again when settings are reopened meanwhile
+
 ## 2.2.0 (2026-12-01)
 
 - Editor: **Edit** on a screenshot's result grows it into an editor with crop, draw, highlight, arrow, box, text, blur, undo and redo

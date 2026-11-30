@@ -44,6 +44,7 @@
 
 | Bug | Cause | Fixed in | Found by |
 |---|---|---|---|
+| The update button seemed to do nothing | Nothing was shown until the download began, which can take seconds; settings closed and reopened meanwhile showed no progress at all | 2.2.1 | A user |
 | Esc did nothing when the capture screen did not have the keyboard | Keys go only to the app in front | 2.2.0 | A user |
 | Slow opening after a pause | The GPU device and driver were loaded again for the frozen picture, and Windows slows down hidden programs | 2.2.0 | A user |
 | Visible gaps in the toolbar's movement | Fading the dimming redrew the whole screen on every step, 19 ms each | 2.2.0 | A user |

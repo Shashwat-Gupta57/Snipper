@@ -308,6 +308,13 @@ static class Motion
         if (!Off) element.BeginAnimation(level, To(1, 0, 320, Leave));
     }
 
+    public static void Spin(RotateTransform wheel, bool on)
+    {
+        if (!on) wheel.BeginAnimation(RotateTransform.AngleProperty, null);
+        else if (!Off && !wheel.HasAnimatedProperties)
+            wheel.BeginAnimation(RotateTransform.AngleProperty, new DoubleAnimation(0, 360, TimeSpan.FromMilliseconds(800)) { RepeatBehavior = RepeatBehavior.Forever });
+    }
+
     /// <summary>A window's content rises gently into place.</summary>
     public static void Appear(Window window)
     {
