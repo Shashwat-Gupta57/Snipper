@@ -92,6 +92,76 @@ static class Program
             return Task.CompletedTask;
         });
 
+        yield return ("cuts: split, remove, restore, trim, undo", () =>
+        {
+            var cuts = new Snipper.App.Cuts(10, 30);
+            Check(!cuts.Any && !cuts.CanSplit(0) && !cuts.CanSplit(10), "untouched, and no splitting at the ends");
+            cuts.Split(3); cuts.Split(6);
+            Check(!cuts.Any && cuts.Kept.Count == 3, "splitting alone changes nothing in the result");
+            cuts.Remove(cuts.At(4).Part);
+            Check(cuts.Kept.SequenceEqual([new(0, 3), new(6, 10)]) && cuts.At(4) == (new Part(3, 6), false) && cuts.ResultLength == 7, "the middle is gone");
+            Check(cuts.Limit(cuts.Kept[1], true, 1) == 3 && cuts.Limit(cuts.Kept[0], false, -5) is > 0 and < 0.04, "an end stops at its neighbour, and one picture stays");
+            cuts.Replace(cuts.Kept[0], new(1, 3));
+            cuts.SetSpeed(2);
+            Check(cuts.ResultLength == 3, "trimmed and twice as fast");
+            cuts.Undo(); cuts.Undo();
+            cuts.Restore(cuts.At(4).Part);
+            Check(!cuts.Any && !cuts.CanRedo, "undone and restored");
+            cuts.Undo(); cuts.Remove(new(0, 3)); cuts.Remove(new(6, 10));
+            Check(cuts.Kept.Count == 1, "the last part can't be removed");
+            return Task.CompletedTask;
+        });
+
+        yield return ("video editor: cutting, speed and sound in the exported file", async () =>
+        {
+            // Each second has its own brightness and its own tone.
+            await Run("ffmpeg", "-y -v error -f lavfi -i color=black:s=1280x720:r=60:d=10,format=yuv420p,geq=lum='40+18*floor(T)':cb=128:cr=128 "
+                + $"-f lavfi -i aevalsrc='0.3*sin(2*PI*(400+100*floor(t))*t)|0.3*sin(2*PI*(400+100*floor(t))*t)':s=48000:d=10 -c:v libx264 -preset ultrafast -c:a aac -b:a 192k \"{Out("ten.mp4")}\"");
+            var video = await VideoFile.OpenAsync(Out("ten.mp4"));
+            Check(video is { Width: 1280, Height: 720, HasSound: true, Fps: 60 } && Math.Abs(video.Length - 10) < 0.05, $"opened, {video.Length:0.000} s");
+            var film = await video.Film(8, 48);
+            Check(film.Count == 8 && film[0].PixelHeight == 48, "film strip");
+            var loud = video.Loudness(100, default);
+            Check(loud.Min() > 0.2 && loud.Max() < 0.4, $"waveform {loud.Min():0.00} to {loud.Max():0.00}");
+
+            foreach (var (name, speed, codec) in new[] { ("same", 1.0, VideoCodec.H264), ("fast", 2.0, VideoCodec.H265), ("slow", 0.5, VideoCodec.H264) })
+            {
+                var path = Out($"cut-{name}.mp4");
+                var watch = Stopwatch.StartNew();
+                await video.ExportAsync(path, [new(1, 3), new(6, 8)], speed, true, new(Codec: codec));
+                var took = watch.Elapsed.TotalSeconds;
+                var (w, h, seconds, frames) = await Probe(path);
+                Check(w == 1280 && h == 720 && frames == (int)(240 / speed) && Math.Abs(seconds - 4 / speed) < 0.02, $"{name}: {frames} pictures, {seconds:0.000} s, took {took:0.0} s");
+                await Run("ffmpeg", $"-y -v error -i \"{path}\" -vf scale=1:1,format=gray -f rawvideo \"{Out("grey.raw")}\"");
+                await Run("ffmpeg", $"-y -v error -i \"{path}\" -ac 1 -ar 48000 -f s16le \"{Out("cut.raw")}\"");
+                var grey = File.ReadAllBytes(Out("grey.raw"));
+                var sound = MemoryMarshal.Cast<byte, short>(File.ReadAllBytes(Out("cut.raw"))).ToArray();
+                Check(Math.Abs(sound.Length / 48000.0 - seconds) < 0.05, $"{name}: sound is as long, {sound.Length / 48000.0:0.000} s");
+                // Compared with the original decoded the same way, so that colour ranges don't matter.
+                int[] levels = [.. new[] { 0.5, 1.5, 2.5, 3.5 }.Select(t => (int)grey[(int)(t / speed * 60)])];
+                int step = levels[1] - levels[0];
+                Check(step > 10 && Math.Abs(levels[2] - levels[1] - 4 * step) <= 4 && Math.Abs(levels[3] - levels[2] - step) <= 2, $"{name}: pictures in order: {string.Join(", ", levels)}");
+                Check(Enumerable.Range(1, grey.Length - 1).Count(i => Math.Abs(grey[i] - grey[i - 1]) > step / 2) == 3
+                    && new[] { 1, 2, 3 }.All(s => Math.Abs(grey[(int)(s / speed * 60)] - levels[s]) <= 2 && Math.Abs(grey[(int)(s / speed * 60) - 1] - levels[s - 1]) <= 2), $"{name}: every cut is on its picture");
+                foreach (var (at, tone) in new[] { (0.5, 500), (1.5, 600), (2.5, 1000), (3.5, 1100) })
+                {
+                    int from = (int)(at / speed * 48000) - 4800, crossings = 0;
+                    for (int i = from; i < from + 9600; i++) if (sound[i] < 0 && sound[i + 1] >= 0) crossings++;
+                    Check(Math.Abs(crossings * 5 - tone) < 25, $"{name}: {tone} Hz is {crossings * 5} Hz");
+                }
+            }
+            Check((await VideoFile.OpenAsync(Out("cut-fast.mp4"))).Height == 720, "H.265 opens at its real size");
+            await video.ExportAsync(Out("cut-silent.mp4"), [new(0, 1)], 1, false, new());
+            Check((await Run("ffprobe", $"-v error -show_entries stream=codec_type -of csv=p=0 \"{Out("cut-silent.mp4")}\"")).Trim() == "video", "sound removed");
+            using var stop = new CancellationTokenSource();
+            try
+            {
+                await video.ExportAsync(Out("cut-stopped.mp4"), [new(0, 10)], 1, true, new(), p => { if (p > 0.2) stop.Cancel(); }, stop.Token);
+                Check(false, "should have stopped");
+            }
+            catch (OperationCanceledException) { Check(!File.Exists(Out("cut-stopped.mp4")), "cancelled, and no file left"); }
+        });
+
         yield return ("update: only newer, checkable releases from our repo are offered", () =>
         {
             const string ours = "https://github.com/Shashwat-Gupta57/Snipper/releases/download/v1.3.0/Snipper.exe";

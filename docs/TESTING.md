@@ -20,6 +20,8 @@ Needs ffmpeg and ffprobe on the PATH. **The tests open windows, record your whol
 | shortcut: text round-trips | Parsing, bad input refused | Pass |
 | update: only newer, checkable releases | Version order, checksum required, our repository only | Pass |
 | editor: marks, crop, blur, undo | Untouched pixels stay exact, blur leaves no detail up to its edges, undo and redo | Pass |
+| cuts: split, remove, restore, trim, undo | What is kept of a video, its limits, undo | Pass (2.4.0) |
+| video editor: cutting, speed and sound | An exported file at 1×, 2× and 0.5×, H.264 and H.265: number of pictures, every cut on its exact picture, sound as long as the video and at its pitch within 25 Hz; no sound; stopping leaves no file | Pass (2.4.0) |
 | motion: springs | Start at 0, settle at 1, overshoot only with bounce | Pass |
 | screenshot: screen, area, covered window | Exact size and exact colour | Pass |
 | video: screen, 5 s | Size, length, frame rate, motion | Pass |
@@ -51,6 +53,9 @@ The whole list passed together on the code of 2.0.0, with the PC left alone. Two
 | The same before 2.2.0 | first 4.7 s in that run (graphics driver 3.6 s), repeated 169–203 ms, after 35 s 290 ms |
 | Steps of the toolbar opening and leaving (2.2.0) | 6.0 ms on average, 7–9 ms at worst |
 | The same before 2.2.0 | opening 9–10 ms, at worst 24–42; leaving 17–22 ms, at worst 22–31 |
+| Exporting 10 s of 1920×1200 at 60 fps (2.4.0) | 128–383 pictures a second in eight runs on battery, so 2–6 times as fast as it plays. The very first export took 15.4 s, 39 a second; not explained. |
+| Video editor usable after clicking Edit (2.4.0) | 0.24 s for a 3 s recording just made; 1.7–2.0 s in a freshly started test program |
+| Video preview (2.4.0) | 58 screen updates a second on a 60 Hz screen, on battery |
 | Processor use | About 20–25% of one core, including drawing the test animation |
 | Click to first recorded frame | About 0.6 s (one early build) |
 | Capture screen ready after starting the exe | Not measured on its own; the first-start window took 1.2–1.9 s |
@@ -141,6 +146,20 @@ Memory and speed are above. Other automated tests rerun: motion, shortcut, updat
 
 Checked on 19 December 2026 by calling the opening code from a test program, without showing the capture screen: after video it goes back to screenshot, with **Last used** it stays on video, and coming back from settings keeps video. The new settings row was looked at in a drawn picture. **Not tested:** the same by hand with the shortcut and after a real recording. The automated tests were not rerun.
 
+### Video editor (2.4.0)
+
+Checked on 19 December 2026 on battery, by a test program working the real window, with a 10 s test video of 1920×1200 in H.265.
+
+| Case | Result |
+|---|---|
+| Splitting twice and removing the middle; playing over the removed part | Pass |
+| Dragging an end; the preview shows the new first picture | Pass |
+| Speed, exporting, closing, length of the result | Pass |
+| From recording an area to **Edit**, export and the new result; the original is kept | Pass, in H.265, with the program's own code but without its start |
+| How it looks: whole, with a removed part, while exporting | Looked at in drawn pictures |
+
+**Not tested:** a real mouse and keyboard, dragging the playhead fast, listening to the preview or to speech at another speed, long recordings, 30 and 120 fps, videos without sound in the window, other screen edges, several screens, a PC without an H.265 decoder, memory after closing. Of the other automated tests none was rerun, although the recorder's encoder settings moved to a shared function; one recording with them was made and opened.
+
 ## Failures
 
 ### Still open
@@ -168,6 +187,7 @@ Checked on 19 December 2026 by calling the opening code from a test program, wit
 
 - An interface test typed keys into another open window. Later tests send keys only to Snipper.
 - Clean-up closed a copy of Snipper that was in use and deleted its saved shortcut. Later tests use a separate copy with its own name, settings and folders.
+- A check of the video editor started the program's real start-up code, which found the installed copy and asked it to open. It may have shown its capture screen once; it kept running. The check now uses a plain application.
 - Memory was misread twice: first as having no problem, because it levelled off, and then memory that a testing tool kept alive was taken for a leak in Snipper.
 - The early sound test checked only *when* sound was recorded, so it passed while the sound was broken. The continuity test was written to fail on that bug first.
 

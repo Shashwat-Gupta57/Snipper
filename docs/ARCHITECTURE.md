@@ -38,6 +38,16 @@ The result bar, the viewer and the editor look like one island: `EditorWindow` o
 
 Blur replaces each square of at least 16 pixels by its average and blends between the averages, so the details are not in the saved file. It covers the area without see-through edges.
 
+## How video editing works
+
+`VideoWindow` grows from the result bar like the screenshot editor. `Cuts` holds the parts that are kept, the speed and the sound, with undo; the file itself is never changed. All cuts fall on a picture of the video.
+
+**Preview.** Windows' `MediaPlayer` plays the original with its sound and hands over each picture, which the GPU scales to the size on screen. Parts that were removed are jumped over, so a short hitch at a cut is only in the preview.
+
+**Export.** `VideoFile.ExportAsync` goes through the new video picture by picture. For each it works out which moment of the original belongs there, reads on to it in the GPU decoder, and gives a copy to the same encoder a recording uses. So cuts are exact, a faster video skips pictures and a slower one repeats them. The frame rate stays; codec and quality are those in the settings.
+
+**Sound.** The kept parts are joined with 5 ms fades, so that cuts don't click. For another speed, 20 ms pieces are laid over each other where their waves fit best (WSOLA), which keeps the pitch.
+
 ## How the shortcut works
 
 | Mode | Mechanism | Used when |
@@ -57,7 +67,7 @@ Nothing waits for an animation, an interrupted one continues from where it is, a
 
 ## Staying in front or leaving
 
-The capture screen, settings, an enlarged result and the viewer close when another app comes to the front. The editor stays, on top, until its edits are saved or discarded. While the capture screen is open, Esc is registered as a global shortcut, so it works wherever the keyboard is; when Windows refuses the capture screen the keyboard, it joins the input of the app in front for a moment to get it.
+The capture screen, settings, an enlarged result and the viewer close when another app comes to the front. The editors stay, on top, until their edits are saved or discarded. While the capture screen is open, Esc is registered as a global shortcut, so it works wherever the keyboard is; when Windows refuses the capture screen the keyboard, it joins the input of the app in front for a moment to get it.
 
 ## Only one copy runs
 
@@ -78,6 +88,8 @@ A second copy signals the first through the named event `Local\Snipper.Open` and
 | C#, not C++ or Java | Windows capture and encoding APIs are directly available, and errors give stack traces. The GPU does the heavy work. |
 | `MediaTranscoder`, not FFmpeg | Part of Windows, uses the GPU encoder, nothing to ship |
 | Own colour conversion | Windows chose BT.601 or BT.709 by frame size without saying which |
+| Windows' decoder is called directly through COM | Windows offers it no other way, and a package for a dozen functions would be another dependency |
+| The video editor's picture is at most 860×500 | Every picture is drawn by the processor |
 | Overlays are hidden first and closed last | Closing WPF's last visible window froze the app for 1.3 s |
 | The exe is its own installer | One file to download, and the updater already replaces that file |
 | The uninstaller is a separate .NET Framework program | 18 KB, and works when Snipper.exe is damaged |
@@ -98,6 +110,10 @@ A second copy signals the first through the named event `Local\Snipper.Open` and
 |---|---|
 | `Capture.cs` | `CaptureTarget` (screen, window or area), `Screenshot` (also the GDI copy of a screen), and `Capture`: Windows.Graphics.Capture, GPU conversion, reading pixels |
 | `Recorder.cs` | `Recorder.RecordAsync`, recording options and results, pacing, encoder settings, `PreciseTimer` |
+| `VideoFile.cs` | A video opened for editing: size, film strip, waveform, exporting |
+| `VideoDecoder.cs` | Reads a video's pictures one by one, decoded on the GPU |
+| `CutSound.cs` | The sound of the kept parts, at another speed if wanted |
+| `VideoPlayer.cs` | Plays a video for the preview |
 | `SystemSound.cs` | Loopback capture of what the PC plays, placed on the recording's clock |
 | `SharedDevice.cs` | The one GPU device, released 30 s after its last use |
 | `Desktop.cs` | Lists monitors and open windows; cursor position |
@@ -112,6 +128,8 @@ A second copy signals the first through the named event `Local\Snipper.Open` and
 | `PillWindow` | Recording bar with Stop, and the result afterwards, small or enlarged |
 | `EditorWindow` | Viewer and editor for a screenshot |
 | `Picture.cs` | A screenshot being edited: marks, crop, blur, undo, drawing it all |
+| `VideoWindow` | Editor for a recording: preview, timeline, exporting |
+| `Cuts.cs` | What is kept of a recording, its speed and sound, undo |
 | `SettingsWindow` | Settings, version, updates, quit |
 | `SetupWindow` | Installing, choosing the shortcut, conflict check, priority consent |
 | `Settings.cs` | Settings file, and **Start with Windows** |
@@ -148,6 +166,6 @@ A second copy signals the first through the named event `Local\Snipper.Open` and
 | Package | Version | Used for |
 |---|---|---|
 | Vortice.Direct3D11 | 3.8.3 | Direct3D 11 from C# |
-| NAudio.Wasapi | 3.3.0 | Sound capture |
+| NAudio.Wasapi | 3.3.0 | Sound capture, reading the sound of a video |
 
 They bring in Vortice.DXGI, Vortice.DirectX, Vortice.Mathematics, SharpGen.Runtime (a 2.4.2 beta, required by Vortice), NAudio.Core and System.Numerics.Tensors. The tests also need ffmpeg and ffprobe on the PATH; the app does not.

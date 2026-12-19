@@ -1,6 +1,6 @@
 # Privacy and data
 
-Everything Snipper reads, keeps, writes or sends. Describes version 2.3.0.
+Everything Snipper reads, keeps, writes or sends. Describes version 2.4.0.
 
 **In short:** no account, no analytics, no telemetry, no log files and no crash reports. Captures are written only to your computer. The only server Snipper contacts is GitHub, for updates.
 
@@ -16,7 +16,7 @@ Everything Snipper reads, keeps, writes or sends. Describes version 2.3.0.
 | Microphone | Never | |
 | Camera | Never | |
 
-Snipper hides its recording bar, results, viewer and editor from captures. It can't record protected video such as many streaming services; that usually appears black.
+Snipper hides its recording bar, results, viewer and editors from captures. It can't record protected video such as many streaming services; that usually appears black.
 
 ## Keyboard
 
@@ -34,8 +34,8 @@ Snipper writes to the clipboard when a capture is set to *Copy* or *Copy and sav
 | Location | Contents | Removed |
 |---|---|---|
 | `Pictures\Snipper\Snip <date time>.png` | Screenshots. Folder can be changed. | Never by Snipper |
-| `Videos\Snipper\Recording <date time>.mp4` | Recordings. Folder can be changed. | Never by Snipper, except a failed recording that holds nothing |
-| `%TEMP%\Snipper\Recording *.mp4` | Videos set to *Copy* only, so there is a file to paste | At the next start after they are a day old |
+| `Videos\Snipper\Recording <date time>.mp4` | Recordings and edited videos. Folder can be changed. | Never by Snipper, except a failed recording that holds nothing |
+| `%TEMP%\Snipper\Recording *.mp4` | Videos set to *Copy* only, so there is a file to paste; and an edited video while it is being exported | A finished export moves to the video folder, a stopped or failed one is deleted at once. The rest at the next start after they are a day old. |
 | `%LOCALAPPDATA%\Programs\Snipper\Snipper.exe` and `unins.exe` | The installed program, 188 MB and 18 KB | By uninstalling |
 | `%APPDATA%\Snipper\settings.json` | The settings window's choices, including the two folder paths | Never by Snipper |
 | `%APPDATA%\Snipper\shortcut.txt` | The shortcut, and `priority` on a second line if chosen | Never by Snipper |
@@ -51,6 +51,8 @@ Snipper writes to the clipboard when a capture is set to *Copy* or *Copy and sav
 File names contain the date and time only. Snipper adds no name, computer name or location to captures.
 
 **Editing** saves or copies the edited screenshot as a new capture. The original file stays where it is, **including whatever you blurred or cropped away**; delete it yourself if it must not be kept. The edited file contains only what you see in it.
+
+The same goes for **edited videos**: the original recording stays, **with the parts and the sound you removed**. The exported file is encoded anew from the kept parts and contains nothing of the rest. While the editor is open, Snipper reads the recording, its pictures for the film strip, and its sound for the waveform; these are kept in memory only.
 
 ### settings.json
 
@@ -96,6 +98,7 @@ There is currently no setting to turn off the update check. A firewall can block
 | While being used, after 4, 8 and 12 openings in a row | 57, 71 and 77 MB private (110–114 MB in 2.0.0) | Measured, 2.2.0. Not followed further. |
 | At rest, 45 s after the last use | 44 MB private (48 MB in 2.0.0) | Measured, 2.2.0 |
 | With the editor open on a full-screen picture | 108–119 MB private | Measured, 2.2.0, with a testing tool attached |
+| With the video editor playing a 1920×1200 H.265 video | 278–280 MB working set | Measured, 2.4.0, in a test program. After closing it was not measured. |
 | 45 s after editing and recording | 126 MB private, with a testing tool attached, on an earlier 2.2.0 build | Measured. Such tools keep closed windows alive; without one it was not measured after a recording. |
 | The same before 2.0.0 | 160 MB at rest, about 300 MB after use | Measured |
 | Test program while recording 1920×1200 at 60 fps for 20 s | 231–423 MB at 5 s, depending on the build; then +28 MB at most, with no steady growth | Measured, several runs. Includes drawing the test animation. |

@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
@@ -20,7 +21,8 @@ public partial class PillWindow : Window
     CancellationTokenSource? stop;
     TimeSpan? duration;
     string? path;
-    BitmapSource? image;
+    BitmapSource? image; // the screenshot, or the last picture of the recording
+    bool video;
 
     Size small; // before it was enlarged
     bool large;
@@ -29,6 +31,7 @@ public partial class PillWindow : Window
     public event Action<PillWindow, bool>? PictureClicked;
     public DesktopItem Monitor => monitor;
     public BitmapSource? Image => image;
+    public bool IsVideo => video;
     public string? FilePath => path;
     public Size IslandSize => new(Bar.ActualWidth, Bar.ActualHeight);
     public Size SmallSize => large ? small : IslandSize;
@@ -111,10 +114,10 @@ public partial class PillWindow : Window
     static string Format(TimeSpan t) => t.TotalHours >= 1 ? t.ToString(@"h\:mm\:ss") : t.ToString(@"m\:ss");
 
     /// <param name="picture">What was captured, for the preview.</param>
-    /// <param name="editable">It is a screenshot, which can be edited.</param>
-    public void ShowDone(string text, string? path, BitmapSource? picture = null, bool editable = false)
+    /// <param name="video">It is a recording, not a screenshot.</param>
+    public void ShowDone(string text, string? path, BitmapSource? picture = null, bool video = false)
     {
-        (this.path, image, stop) = (path, editable ? picture : null, null);
+        (this.path, image, this.video, stop) = (path, picture, video, null);
         var size = new Size(Bar.ActualWidth, Bar.ActualHeight);
         timer.Stop();
         RecordingPanel.Visibility = Visibility.Collapsed;
@@ -122,7 +125,8 @@ public partial class PillWindow : Window
         Message.Text = text;
         OpenButton.Visibility = FolderButton.Visibility = path is null ? Visibility.Collapsed : Visibility.Visible;
         if (picture is not null) ShowPreview(picture);
-        EditButton.Visibility = image is null ? Visibility.Collapsed : Visibility.Visible;
+        EditButton.Visibility = image is null && !video ? Visibility.Collapsed : Visibility.Visible;
+        if (video) AutomationProperties.SetName(EditButton, "Edit video");
         if (!IsVisible) Show();
         else
         {
@@ -169,7 +173,7 @@ public partial class PillWindow : Window
         large = !large;
         LargeButton.Visibility = large ? Visibility.Visible : Visibility.Collapsed;
         PreviewButton.Visibility = large ? Visibility.Collapsed : Visibility.Visible;
-        InspectButton.Visibility = large && image is not null ? Visibility.Visible : Visibility.Collapsed;
+        InspectButton.Visibility = large && !video ? Visibility.Visible : Visibility.Collapsed;
         Arrange(Bar.Vertical && !large);
         Motion.Morph(Bar, size, calm: true);
         if (large) Motion.OpenPicture(LargeButton, 60);

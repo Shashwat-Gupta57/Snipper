@@ -27,10 +27,16 @@
 | 21 | With **Mouse pointer in screenshots** on, opening after a pause is slower | The GPU device is needed for it | Turn it off |
 | 22 | Blur is not proof against someone who tries to calculate the text back | It keeps averages of 16-pixel squares or larger | Crop it away, or draw over it with a thick pen |
 | 23 | The original of an edited screenshot is kept | Edits are saved as a new file | Delete it |
-| 24 | Edits are lost if Snipper is quit, updated or killed while the editor is open | Not built | Press Done first |
+| 24 | Edits are lost if Snipper is quit, updated or killed while an editor is open or exporting | Not built | Press Done or Export first |
 | 25 | While editing, a magnified picture is moved only with the mouse wheel | Dragging draws | |
 | 26 | Opening the editor runs at about 50–60 steps a second, the toolbar at 165 | The whole picture is drawn by the processor | |
-| 27 | The editor can't be captured | Hidden from captures, like the results | |
+| 27 | The editors can't be captured | Hidden from captures, like the results | |
+| 28 | Only a recording that was just made can be edited, from its result | Not built | |
+| 29 | The video preview hitches briefly where a part was removed | The player jumps there. The exported video does not. | |
+| 30 | On a long video's timeline, dragging is coarse: one pixel is 0.6 s in a 10-minute video | The timeline can't be enlarged | Arrow keys move by one picture; then split |
+| 31 | One speed for the whole video | Not built | |
+| 32 | Every export encodes the video again, so it loses a little quality | Cuts between key pictures are not possible otherwise | Keep quality on High |
+| 33 | Editing an H.265 recording may fail on PCs without Windows' H.265 decoder | Recording needs only the encoder. Expected, not observed. | Record in H.264, or install *HEVC Video Extensions* |
 
 ## Solved limits
 
@@ -44,6 +50,8 @@
 
 | Bug | Cause | Fixed in | Found by |
 |---|---|---|---|
+| The video editor took an H.265 video of 1200 lines for one of 1216 | Windows reports the size rounded up for the codec | 2.4.0, before release | Test |
+| The video preview reached only about 32–37 pictures a second | The opening animation ends at 1.00003 times the size, so every picture was scaled smoothly | 2.4.0, before release | Test |
 | The update button seemed to do nothing | Nothing was shown until the download began, which can take seconds; settings closed and reopened meanwhile showed no progress at all | 2.2.1 | A user |
 | Esc did nothing when the capture screen did not have the keyboard | Keys go only to the app in front | 2.2.0 | A user |
 | Slow opening after a pause | The GPU device and driver were loaded again for the frozen picture, and Windows slows down hidden programs | 2.2.0 | A user |

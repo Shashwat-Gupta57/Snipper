@@ -11,6 +11,7 @@ Screenshots and screen recording for Windows 11, in one exe. Pick an area, a win
 - **Video settings:** 30, 60 or 120 fps, H.264 or H.265, three quality levels, computer sound on or off, mouse pointer on or off
 - **After a capture:** save, copy, or copy and save
 - **Edit screenshots:** crop, draw, highlight, arrows, boxes, text and blur; or inspect them at full size
+- **Edit recordings:** shorten, cut parts out, remove the sound, change the speed
 - **A global shortcut:** F6, Alt+Shift+S or your own. Snipper checks what the key already does on your computer and asks before taking it over.
 - **Opens with screenshot,** or with whichever of screenshot and video was last used
 - **Position:** it appears from the top, bottom, left or right edge of the screen

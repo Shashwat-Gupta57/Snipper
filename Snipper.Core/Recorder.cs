@@ -115,7 +115,7 @@ public static class Recorder
                 Format = Format.NV12, SampleDescription = new(1, 0),
                 BindFlags = BindFlags.RenderTarget,
             });
-            return new(texture, capture.ToSurface(texture));
+            return new(texture, SharedDevice.ToSurface(texture));
         }
 
         var startGate = new object();
@@ -172,23 +172,7 @@ public static class Recorder
             finally { deferral.Complete(); }
         };
 
-        var profile = options.Codec == VideoCodec.H265
-            ? MediaEncodingProfile.CreateHevc(VideoEncodingQuality.HD1080p)
-            : MediaEncodingProfile.CreateMp4(VideoEncodingQuality.HD1080p);
-        profile.Audio = sound is null ? null : AudioEncodingProperties.CreateAac(SystemSound.Rate, 2, 192_000);
-        profile.Video.Width = (uint)width;
-        profile.Video.Height = (uint)height;
-        profile.Video.FrameRate.Numerator = (uint)fps;
-        profile.Video.FrameRate.Denominator = 1;
-        // Matches what Capture.DrawTo produces; untagged files make players guess.
-        profile.Video.Properties[new("3e23d450-2c75-4d25-a00e-b91670d12327")] = 1u; // MF_MT_YUV_MATRIX = BT.709
-        profile.Video.Properties[new("dbfbe4d7-0740-4ee0-8192-850ab0e21935")] = 2u; // MF_MT_VIDEO_PRIMARIES = BT.709
-        profile.Video.Properties[new("5fb0fce9-be5c-4935-a811-ec838f8eed93")] = 5u; // MF_MT_TRANSFER_FUNCTION = BT.709
-        profile.Video.Properties[new("c21b8ee5-b956-4071-8daf-325edf5cab11")] = 2u; // MF_MT_VIDEO_NOMINAL_RANGE = 16-235
-        int divisor = options.Quality switch { VideoQuality.Low => 24, VideoQuality.Medium => 14, _ => 8 };
-        long bitrate = Math.Max(32_000_000 / divisor, width * (long)height * fps / divisor);
-        // H.265 needs about 60% of the bits for the same picture.
-        profile.Video.Bitrate = (uint)(options.Codec == VideoCodec.H265 ? bitrate * 6 / 10 : bitrate);
+        var profile = Profile(width, height, fps, options, sound is null ? null : AudioEncodingProperties.CreateAac(SystemSound.Rate, 2, 192_000));
 
         try
         {
@@ -218,6 +202,28 @@ public static class Recorder
             if (!pacer.ThreadState.HasFlag(System.Threading.ThreadState.Unstarted)) pacer.Join();
             foreach (var b in all) { b.Surface.Dispose(); b.Texture.Dispose(); }
         }
+    }
+
+    internal static MediaEncodingProfile Profile(int width, int height, int fps, RecordingOptions options, AudioEncodingProperties? audio)
+    {
+        var profile = options.Codec == VideoCodec.H265
+            ? MediaEncodingProfile.CreateHevc(VideoEncodingQuality.HD1080p)
+            : MediaEncodingProfile.CreateMp4(VideoEncodingQuality.HD1080p);
+        profile.Audio = audio;
+        profile.Video.Width = (uint)width;
+        profile.Video.Height = (uint)height;
+        profile.Video.FrameRate.Numerator = (uint)fps;
+        profile.Video.FrameRate.Denominator = 1;
+        // Matches what Capture.DrawTo produces; untagged files make players guess.
+        profile.Video.Properties[new("3e23d450-2c75-4d25-a00e-b91670d12327")] = 1u; // MF_MT_YUV_MATRIX = BT.709
+        profile.Video.Properties[new("dbfbe4d7-0740-4ee0-8192-850ab0e21935")] = 2u; // MF_MT_VIDEO_PRIMARIES = BT.709
+        profile.Video.Properties[new("5fb0fce9-be5c-4935-a811-ec838f8eed93")] = 5u; // MF_MT_TRANSFER_FUNCTION = BT.709
+        profile.Video.Properties[new("c21b8ee5-b956-4071-8daf-325edf5cab11")] = 2u; // MF_MT_VIDEO_NOMINAL_RANGE = 16-235
+        int divisor = options.Quality switch { VideoQuality.Low => 24, VideoQuality.Medium => 14, _ => 8 };
+        long bitrate = Math.Max(32_000_000 / divisor, width * (long)height * fps / divisor);
+        // H.265 needs about 60% of the bits for the same picture.
+        profile.Video.Bitrate = (uint)(options.Codec == VideoCodec.H265 ? bitrate * 6 / 10 : bitrate);
+        return profile;
     }
 
     /// <summary>Sub-millisecond waits; Thread.Sleep and Task.Delay round to ~15 ms, a whole 60 fps frame.</summary>

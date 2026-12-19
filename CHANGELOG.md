@@ -2,6 +2,13 @@
 
 Only versions from 1.2.0 on are published as releases. Earlier ones were local builds.
 
+## 2.4.0 (2026-12-19)
+
+- Video editor: **Edit** on a recording's result opens it with a timeline of pictures and the sound's waveform
+- Drag the ends to shorten it, or split it and remove a part from the middle. Removed parts stay visible and can be restored.
+- Remove the sound, or change the speed from 0.5× to 4× with voices at their normal pitch
+- Exporting saves a new video; the original stays
+
 ## 2.3.0 (2026-12-19)
 
 - Snipper always opens with screenshot, also after recording. **Open with: Last used** in settings brings back the old way.

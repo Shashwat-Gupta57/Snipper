@@ -66,5 +66,14 @@ static class SharedDevice
         finally { Marshal.Release(abi); }
     }
 
+    public static IDirect3DSurface ToSurface(ID3D11Texture2D texture)
+    {
+        using var dxgi = texture.QueryInterface<IDXGISurface>();
+        Marshal.ThrowExceptionForHR(CreateDirect3D11SurfaceFromDXGISurface(dxgi.NativePointer, out var abi));
+        try { return MarshalInterface<IDirect3DSurface>.FromAbi(abi); }
+        finally { Marshal.Release(abi); }
+    }
+
+    [DllImport("d3d11")] static extern int CreateDirect3D11SurfaceFromDXGISurface(nint dxgiSurface, out nint surface);
     [DllImport("d3d11")] static extern int CreateDirect3D11DeviceFromDXGIDevice(nint dxgiDevice, out nint device);
 }

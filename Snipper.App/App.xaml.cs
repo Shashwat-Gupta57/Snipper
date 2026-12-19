@@ -385,7 +385,7 @@ public partial class App : Application
     PillWindow NewPill(DesktopItem monitor)
     {
         var made = new PillWindow(monitor);
-        made.PictureClicked += OpenPicture;
+        made.PictureClicked += (from, edit) => { if (from.IsVideo) OpenVideo(from); else OpenPicture(from, edit); };
         made.Closed += (_, _) =>
         {
             if (pill == made) pill = null; // it holds the picture
@@ -419,21 +419,43 @@ public partial class App : Application
             result = (text, path, edited);
         };
         editor.ContentRendered += (_, _) => from.Close();
-        editor.Finished += () =>
-        {
-            // The bar of a recording stays.
-            if (pill is { IsRecording: true })
-            {
-                Notify("Snipper", result.Text);
-                return;
-            }
-            pill?.Close();
-            pill = NewPill(from.Monitor);
-            pill.ShowDone(result.Text, result.Path, result.Image, editable: true);
-        };
+        editor.Finished += () => ShowResult(from.Monitor, result.Text, result.Path, result.Image, video: false);
         editor.Closed += (_, _) => Rest();
         editor.Show();
         editor.Activate();
+    }
+
+    void OpenVideo(PillWindow from)
+    {
+        var editor = new VideoWindow(from.Monitor, from.FilePath!, from.Image, from.IslandSize, from.SmallSize);
+        (string Text, string? Path) result = ("", null);
+        editor.Export = async (video, cuts, progress, stop) =>
+        {
+            var o = Settings.Current;
+            // Among the copies until it is complete: what stays there when Snipper is closed meanwhile is deleted later.
+            var unfinished = NewFile(CopiesFolder, "Recording", "mp4");
+            var (kept, speed, sound) = (cuts.Kept, cuts.Speed, cuts.Sound);
+            await Task.Run(() => video.ExportAsync(unfinished, kept, speed, sound, new(Codec: o.Codec, Quality: o.Quality), progress, stop));
+            result = await DeliverVideo(unfinished, "Video");
+        };
+        editor.ContentRendered += (_, _) => from.Close();
+        editor.Finished += picture => ShowResult(from.Monitor, result.Text, result.Path, picture, video: true);
+        editor.Closed += (_, _) => Rest();
+        editor.Show();
+        editor.Activate();
+    }
+
+    void ShowResult(DesktopItem monitor, string text, string? path, BitmapSource? picture, bool video)
+    {
+        // The bar of a recording stays.
+        if (pill is { IsRecording: true })
+        {
+            Notify("Snipper", text);
+            return;
+        }
+        pill?.Close();
+        pill = NewPill(monitor);
+        pill.ShowDone(text, path, picture, video);
     }
 
     [DllImport("user32")] static extern bool AllowSetForegroundWindow(int processId);
@@ -449,7 +471,7 @@ public partial class App : Application
                 _ => s.Frozen,
             };
             var (text, path) = Deliver(image);
-            pill.ShowDone(text, path, image, editable: true);
+            pill.ShowDone(text, path, image);
         }
         catch (Exception e) { pill.ShowDone($"Screenshot failed: {e.Message}", null); }
     }
@@ -482,19 +504,30 @@ public partial class App : Application
             // Off this thread: preparing the recorder would hold up the island's movement.
             var result = await Task.Run(() => Recorder.RecordAsync(target, path, duration, options, stop.Token,
                 () => pill.Dispatcher.BeginInvoke(pill.StartClock)));
-            bool copied = o.AfterVideo != After.Save && TryCopy(() => Clipboard.SetFileDropList([path]));
-            if (o.AfterVideo == After.Copy && !copied)
-            {
-                // Copies are deleted after a day, so a video that reached nobody's clipboard goes where it is kept.
-                var kept = NewFile(o.VideoFolder, "Recording", "mp4");
-                File.Move(path, kept);
-                path = kept;
-            }
-            pill.ShowDone(Describe("Recording", o.AfterVideo, copied)
+            (var text, path) = await DeliverVideo(path, "Recording");
+            pill.ShowDone(text
                 + (result.Dropped > 0 ? $" ({result.Dropped} frames dropped)" : "")
-                + (result.SoundProblem is { } p ? $", without sound: {p}" : ""), path, result.Last);
+                + (result.SoundProblem is { } p ? $", without sound: {p}" : ""), path, result.Last, video: true);
         }
         catch (Exception e) { pill.ShowDone($"Recording failed: {e.Message}", null); }
+    }
+
+    /// <summary>Copies a finished video and moves it to where it is kept, as chosen in the settings.</summary>
+    static async Task<(string Text, string Path)> DeliverVideo(string path, string what)
+    {
+        var (after, folder) = (Settings.Current.AfterVideo, Settings.Current.VideoFolder);
+        async Task Keep()
+        {
+            if (Path.GetDirectoryName(path) != CopiesFolder) return; // it was recorded there
+            var (from, to) = (path, NewFile(folder, "Recording", "mp4"));
+            await Task.Run(() => File.Move(from, to)); // takes a while to another drive
+            path = to;
+        }
+        if (after != After.Copy) await Keep();
+        bool copied = after != After.Save && TryCopy(() => Clipboard.SetFileDropList([path]));
+        // Copies are deleted after a day, so a video that reached nobody's clipboard is kept.
+        if (after == After.Copy && !copied) await Keep();
+        return (Describe(what, after, copied), path);
     }
 
     static string Describe(string what, After after, bool copied) => (after, copied) switch
