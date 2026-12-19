@@ -153,7 +153,14 @@ public partial class App : Application
         else Open();
     }
 
-    public async void Open()
+    public void Open()
+    {
+        if (!Settings.Current.KeepMode && !opening && overlays.Count == 0) Options.Video = false;
+        OpenAsLeft();
+    }
+
+    /// <summary>Screenshot or video as it was, also when coming back from the settings.</summary>
+    async void OpenAsLeft()
     {
         if (setup is not null) { setup.Activate(); return; }
         // Overlays also exist, hidden, for the whole of a recording.
@@ -201,7 +208,7 @@ public partial class App : Application
             {
                 bool clickedAway = settings.ClickedAway;
                 settings = null;
-                if (reopen && !exiting && !clickedAway) Open();
+                if (reopen && !exiting && !clickedAway) OpenAsLeft();
             };
         }
         // Hidden first and closed last, see OnSelected. During a recording the overlays belong to it.

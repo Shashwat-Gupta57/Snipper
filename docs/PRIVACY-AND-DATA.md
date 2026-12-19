@@ -1,6 +1,6 @@
 # Privacy and data
 
-Everything Snipper reads, keeps, writes or sends. Describes version 2.2.0.
+Everything Snipper reads, keeps, writes or sends. Describes version 2.3.0.
 
 **In short:** no account, no analytics, no telemetry, no log files and no crash reports. Captures are written only to your computer. The only server Snipper contacts is GitHub, for updates.
 
@@ -57,6 +57,7 @@ File names contain the date and time only. Snipper adds no name, computer name o
 | Key | Values | Default |
 |---|---|---|
 | `Edge` | `Top`, `Bottom`, `Left`, `Right` | `Top` |
+| `KeepMode` | true (open with screenshot or video, whichever was last used), false (always screenshot) | false |
 | `Fps` | 30, 60, 120 | 60 |
 | `Codec` | `H264`, `H265` | `H264` |
 | `Quality` | `Low`, `Medium`, `High` | `High` |
@@ -67,7 +68,7 @@ File names contain the date and time only. Snipper adds no name, computer name o
 | `AfterVideo` | `Save`, `Copy`, `CopyAndSave` | `Save` |
 | `ScreenshotFolder`, `VideoFolder` | paths | `Pictures\Snipper`, `Videos\Snipper` |
 
-A file that can't be read is ignored and the defaults are used. The toolbar's last choices (picture or video, shape, duration) are kept in memory until Snipper exits.
+A file that can't be read is ignored and the defaults are used. The toolbar's last choices (picture or video, shape, duration) are kept in memory until Snipper exits; video goes back to picture at the next opening unless `KeepMode` is on.
 
 ## Registry
 

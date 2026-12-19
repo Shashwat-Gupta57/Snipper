@@ -137,6 +137,10 @@ Run on the program's own windows from a test program, and once from start to end
 
 Memory and speed are above. Other automated tests rerun: motion, shortcut, update, screenshot. **Not tested:** real mouse, pen or keyboard in the editor, on battery, an idle of 10 minutes, several screens, games in full screen with the GDI picture, the viewer's Open and Show in folder, the priority shortcut with the new focus handling, and the recording and sound tests.
 
+### Opening with screenshot (2.3.0)
+
+Checked on 19 December 2026 by calling the opening code from a test program, without showing the capture screen: after video it goes back to screenshot, with **Last used** it stays on video, and coming back from settings keeps video. The new settings row was looked at in a drawn picture. **Not tested:** the same by hand with the shortcut and after a real recording. The automated tests were not rerun.
+
 ## Failures
 
 ### Still open

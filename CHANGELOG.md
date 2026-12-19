@@ -2,7 +2,11 @@
 
 Only versions from 1.2.0 on are published as releases. Earlier ones were local builds.
 
-## 2.2.1 (not released yet)
+## 2.3.0 (2026-12-19)
+
+- Snipper always opens with screenshot, also after recording. **Open with: Last used** in settings brings back the old way.
+
+## 2.2.1 (not published)
 
 - Updating shows a spinner and "Connecting…" the moment it is clicked, and again when settings are reopened meanwhile
 

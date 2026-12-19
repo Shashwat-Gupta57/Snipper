@@ -58,6 +58,8 @@ public partial class SettingsWindow : Window
         Folder("Save screenshots in", s.ScreenshotFolder, v => s.ScreenshotFolder = v);
 
         Section("General");
+        Choice("Open with", [("Screenshot", false), ("Last used", true)], s.KeepMode, v => s.KeepMode = v,
+            "Last used continues with video if you recorded last.");
         Switch("Start with Windows", Autostart.Enabled, v => Autostart.Enabled = v);
         shortcutText = Value("");
         Row("Shortcut", shortcutText, Button("Change", "Change shortcut", "Tinted", () => ChangeShortcut?.Invoke()));
