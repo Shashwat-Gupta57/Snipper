@@ -2,7 +2,7 @@
 
 Only versions from 1.2.0 on are published as releases. Earlier ones were local builds.
 
-## 2.5.0 (not released yet)
+## 2.5.0 (2026-12-20)
 
 - `Snipper.exe --quiet-install` lets another program's setup install or update Snipper without showing anything, see [Installing](docs/INSTALLING.md#from-another-programs-setup)
 - Started with Windows before a shortcut was ever chosen, Snipper waits in the notification area and asks for one when it is opened
