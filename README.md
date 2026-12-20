@@ -16,6 +16,7 @@ Screenshots and screen recording for Windows 11, in one exe. Pick an area, a win
 - **Opens with screenshot,** or with whichever of screenshot and video was last used
 - **Position:** it appears from the top, bottom, left or right edge of the screen
 - **One-click updates** from this repository's releases
+- **Quiet install** for the setup of other programs, see [Installing](docs/INSTALLING.md#from-another-programs-setup)
 
 ## Requirements
 

@@ -13,13 +13,14 @@ static class Installer
     public const string AfterArgument = "--after", InstalledArgument = "--installed";
     public static readonly string Folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Snipper");
     public static readonly string Exe = Path.Combine(Folder, "Snipper.exe");
+    const string Entry = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Snipper";
     static readonly string Unins = Path.Combine(Folder, "unins.exe");
 
     /// <summary>False in debug builds, which run where they are and leave the installed copy alone.</summary>
 #if DEBUG
-    const bool Enabled = false;
+    public static bool Enabled => false;
 #else
-    const bool Enabled = true;
+    public static bool Enabled => true;
 #endif
 
     static bool InFolder => string.Equals(Environment.ProcessPath, Exe, StringComparison.OrdinalIgnoreCase);
@@ -42,6 +43,22 @@ static class Installer
         if (desktop) Shortcuts.Create(Environment.SpecialFolder.DesktopDirectory, Exe);
     }
 
+    /// <summary>Takes back a first install that failed halfway.</summary>
+    public static void Undo()
+    {
+        try
+        {
+            File.Delete(Exe); // first: without it Snipper is not installed
+            File.Delete(Unins);
+            Registry.CurrentUser.DeleteSubKeyTree(Entry, throwOnMissingSubKey: false);
+            Autostart.Set(false, Exe);
+            Shortcuts.Remove(Environment.SpecialFolder.Programs, Exe);
+            Shortcuts.Remove(Environment.SpecialFolder.DesktopDirectory, Exe);
+            Directory.Delete(Folder); // only if nothing else is in it
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException) { } // the first failure is the one to report
+    }
+
     /// <summary>
     /// Writes unins.exe and the installed apps entry. Done at every start of the installed copy,
     /// so that both are right after an update.
@@ -52,7 +69,7 @@ static class Installer
         using (var to = File.Create(Unins))
             from.CopyTo(to);
 
-        using var key = Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\" + "Snipper");
+        using var key = Registry.CurrentUser.CreateSubKey(Entry);
         key.SetValue("DisplayName", "Snipper");
         key.SetValue("DisplayVersion", Updater.Current.ToString());
         key.SetValue("Publisher", "Shashwat-Gupta57");

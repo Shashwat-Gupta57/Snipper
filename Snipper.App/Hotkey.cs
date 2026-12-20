@@ -128,6 +128,14 @@ static class Shortcuts
         link.Description = "Take screenshots and record the screen";
         link.Save();
     }
+
+    /// <summary>A link of the same name that opens something else is left alone.</summary>
+    public static void Remove(Environment.SpecialFolder folder, string target)
+    {
+        var path = Path.Combine(Environment.GetFolderPath(folder), "Snipper.lnk");
+        if (File.Exists(path) && string.Equals((string)Shell().CreateShortcut(path).TargetPath, target, StringComparison.OrdinalIgnoreCase)) File.Delete(path);
+    }
+
     /// <summary>Name of a shortcut file that has this key assigned in its properties.</summary>
     public static string? FindByKey(Hotkey h)
     {

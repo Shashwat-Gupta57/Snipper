@@ -36,6 +36,11 @@ public partial class App : Application
             Shutdown();
             return;
         }
+        if (e.Args.Contains(QuietInstaller.Argument))
+        {
+            Shutdown(QuietInstaller.Run(e.Args));
+            return;
+        }
         int after = Array.IndexOf(e.Args, Installer.AfterArgument);
         if (after >= 0 && after + 1 < e.Args.Length) Updater.WaitForExit(int.Parse(e.Args[after + 1]));
         var installed = Installer.NeedsInstall ? Installer.InstalledVersion : null;
@@ -119,8 +124,12 @@ public partial class App : Application
             {
                 Notify("Snipper", $"Couldn't update the uninstaller: {x.Message}");
             }
-        }        // Also asks again when another app has taken the saved shortcut since.
-        if (Installer.NeedsInstall || hotkey is null || !listener.Register(hotkey, priority)) OpenSetup();
+        }
+        // Installed by another program's setup and never used: nothing asks for a shortcut until it is opened.
+        bool waits = hotkey is null && e.Args.Contains(Autostart.Argument);
+        // Also asks again when another app has taken the saved shortcut since.
+        if (waits) { }
+        else if (Installer.NeedsInstall || hotkey is null || !listener.Register(hotkey, priority)) OpenSetup();
         else if (e.Args.Contains(Installer.InstalledArgument))
             Notify("Snipper is installed", $"Press {hotkey} to capture. Snipper stays in the notification area.");
         else if (e.Args.Contains(Updater.UpdatedArgument)) Notify("Snipper is up to date", $"You now have version {Updater.Current}.");
@@ -155,6 +164,7 @@ public partial class App : Application
 
     public void Open()
     {
+        if (hotkey is null) { OpenSetup(); return; } // none chosen yet
         if (!Settings.Current.KeepMode && !opening && overlays.Count == 0) Options.Video = false;
         OpenAsLeft();
     }
@@ -262,8 +272,20 @@ public partial class App : Application
         }
     }
 
+    internal static bool IsRunning
+    {
+        get
+        {
+            if (!EventWaitHandle.TryOpenExisting(OpenEvent, out var open)) return false;
+            open.Dispose();
+            return true;
+        }
+    }
+
+    internal static IDisposable HoldOpenSignal() => new EventWaitHandle(false, EventResetMode.AutoReset, OpenEvent);
+
     /// <summary>Asks the running copy to quit, saving any recording. Versions before 1.3 can't be asked.</summary>
-    static bool CloseRunning()
+    internal static bool CloseRunning()
     {
         for (int i = 0; i < 120; i++)
         {

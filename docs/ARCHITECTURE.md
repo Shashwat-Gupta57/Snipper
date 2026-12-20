@@ -75,11 +75,17 @@ A second copy signals the first through the named event `Local\Snipper.Open` and
 
 | Argument | Used for |
 |---|---|
-| `--background` | Start with Windows: no capture screen |
+| `--background` | Start with Windows: no capture screen, and no question for a shortcut if none was ever chosen |
+| `--quiet-install`, with `--desktop` and `--autostart` | Installing from another program's setup without any window, see [Installing](INSTALLING.md#from-another-programs-setup) |
 | `--install <target> <process>` | The downloaded update replaces the old exe |
 | `--updated` | First start after an update |
 | `--installed` | First start after installing |
 | `--after <process>` | Wait until that process has ended |
+
+## What other programs rely on
+
+- **Window titles.** Another program finds Snipper's windows by titles that start with `Snipper`, to stay below them. Keep that for every window: the capture screen, the recording bar and results, both editors, settings and the shortcut window. Three kinds have never fitted and can't be found that way: the shortcut window when it installs (`Install Snipper`), the folder pickers, and the uninstaller's messages (`Uninstall Snipper`).
+- **The quiet install:** its arguments and exit codes, the release file's name `Snipper.exe`, and the folder `%LOCALAPPDATA%\Programs\Snipper`.
 
 ## Decisions
 
@@ -140,7 +146,8 @@ A second copy signals the first through the named event `Local\Snipper.Open` and
 | `Motion.cs` | All animations, and the spring they use |
 | `KeyHook.cs` | Low-level keyboard hook |
 | `Updater.cs` | Check, download, verify and install updates; replacing an exe safely |
-| `Installer.cs` | Installing, and the installed apps entry |
+| `Installer.cs` | Installing, taking back a failed install, and the installed apps entry |
+| `QuietInstaller.cs` | `--quiet-install`: deciding what to do, and the exit codes |
 | `app.manifest` | Per-monitor scaling |
 | `Snipper.ico` | Icon |
 

@@ -37,6 +37,7 @@
 | 31 | One speed for the whole video | Not built | |
 | 32 | Every export encodes the video again, so it loses a little quality | Cuts between key pictures are not possible otherwise | Keep quality on High |
 | 33 | Editing an H.265 recording may fail on PCs without Windows' H.265 decoder | Recording needs only the encoder. Expected, not observed. | Record in H.264, or install *HEVC Video Extensions* |
+| 34 | After a quiet install fails with exit code 2, Snipper may still close and is not started again | It was asked to quit and can't be told to stay | Open it again, or repeat the install |
 
 ## Solved limits
 

@@ -175,6 +175,17 @@ static class Program
             return Task.CompletedTask;
         });
 
+        yield return ("quiet install: what to do", () =>
+        {
+            Snipper.App.QuietInstaller.Step Step(string? installed, bool enabled = true) =>
+                Snipper.App.QuietInstaller.Decide(enabled, installed is null ? null : new(installed), new(2, 5, 0));
+            Check(Step(null) == Snipper.App.QuietInstaller.Step.Install, "nothing installed: install");
+            Check(Step("2.4.0") == Snipper.App.QuietInstaller.Step.Replace && Step("1.10.9") == Snipper.App.QuietInstaller.Step.Replace, "older: replace");
+            Check(Step("2.5.0") == Snipper.App.QuietInstaller.Step.Nothing && Step("2.10.0") == Snipper.App.QuietInstaller.Step.Nothing, "the same or newer: nothing");
+            Check(Step(null, false) == Snipper.App.QuietInstaller.Step.Fail && Step("2.4.0", false) == Snipper.App.QuietInstaller.Step.Fail, "debug build: fail");
+            return Task.CompletedTask;
+        });
+
         yield return ("motion: springs start at 0, settle at 1 and overshoot only with bounce", () =>
         {
             foreach (var (seconds, bounce) in new[] { (0.42, 0.28), (0.36, 0.14), (0.26, 0.0), (0.32, 0.34) })

@@ -1,6 +1,6 @@
 # Privacy and data
 
-Everything Snipper reads, keeps, writes or sends. Describes version 2.4.0.
+Everything Snipper reads, keeps, writes or sends. Describes version 2.5.0.
 
 **In short:** no account, no analytics, no telemetry, no log files and no crash reports. Captures are written only to your computer. The only server Snipper contacts is GitHub, for updates.
 
@@ -79,7 +79,7 @@ A file that can't be read is ignored and the defaults are used. The toolbar's la
 | `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\Snipper` | Only while **Start with Windows** is on, which it is after installing unless you untick it. Holds the exe's path. |
 | `HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\Snipper` | While installed. Name, version, publisher, size, and the paths of the program and uninstaller. |
 
-Nothing else is written, and nothing needs administrator rights.
+A quiet install turns on **Start with Windows** only when it is told to. Nothing else is written, and nothing needs administrator rights.
 
 ## Network
 

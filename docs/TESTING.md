@@ -22,6 +22,7 @@ Needs ffmpeg and ffprobe on the PATH. **The tests open windows, record your whol
 | editor: marks, crop, blur, undo | Untouched pixels stay exact, blur leaves no detail up to its edges, undo and redo | Pass |
 | cuts: split, remove, restore, trim, undo | What is kept of a video, its limits, undo | Pass (2.4.0) |
 | video editor: cutting, speed and sound | An exported file at 1×, 2× and 0.5×, H.264 and H.265: number of pictures, every cut on its exact picture, sound as long as the video and at its pitch within 25 Hz; no sound; stopping leaves no file | Pass (2.4.0) |
+| quiet install: what to do | Install, replace, nothing or fail, for each state | Pass (2.5.0) |
 | motion: springs | Start at 0, settle at 1, overshoot only with bounce | Pass |
 | screenshot: screen, area, covered window | Exact size and exact colour | Pass |
 | video: screen, 5 s | Size, length, frame rate, motion | Pass |
@@ -160,6 +161,24 @@ Checked on 19 December 2026 on battery, by a test program working the real windo
 
 **Not tested:** a real mouse and keyboard, dragging the playhead fast, listening to the preview or to speech at another speed, long recordings, 30 and 120 fps, videos without sound in the window, other screen edges, several screens, a PC without an H.265 decoder, memory after closing. Of the other automated tests none was rerun, although the recorder's encoder settings moved to a shared function; one recording with them was made and opened.
 
+### Quiet install (2.5.0)
+
+Checked on 20 December 2026 with real installs of a separate copy, built from the same code under another name, with its own folder, registry entries, links, settings and signals, in versions 9.0.0 and 9.1.0. Its visible windows were looked for every 10 ms or so; notifications were not watched.
+
+| Case | Result |
+|---|---|
+| First install without options, and with both | Pass, 0.4–0.5 s |
+| The same version again, and an older one over a newer one | Pass, nothing changed |
+| Older version replaced, running and not running; settings, shortcut, links and **Start with Windows** stay | Pass, 1.0 and 0.2 s |
+| The caller's output is closed although Snipper keeps running | Pass |
+| A running copy that doesn't react | Exit code 2 after 3.8 s, old version kept. Simulated by a signal without a program, so the full 60 s were not waited for. |
+| A first install that fails at the Start menu link | Exit code 1, the reason, and taken back. An empty folder was left, which was changed afterwards and not run again. |
+| `--background` without a shortcut waits without a window, and asks when opened; a normal first start asks | Pass |
+| Uninstalling removes it all | Pass |
+| Debug build | Exit code 1 and the reason |
+
+**Not tested:** the released file itself, replacing a version before 2.5.0, a recording during the update, failing while replacing, a full disk, running as administrator, antivirus software, choosing a shortcut afterwards.
+
 ## Failures
 
 ### Still open
@@ -188,6 +207,7 @@ Checked on 19 December 2026 on battery, by a test program working the real windo
 - An interface test typed keys into another open window. Later tests send keys only to Snipper.
 - Clean-up closed a copy of Snipper that was in use and deleted its saved shortcut. Later tests use a separate copy with its own name, settings and folders.
 - A check of the video editor started the program's real start-up code, which found the installed copy and asked it to open. It may have shown its capture screen once; it kept running. The check now uses a plain application.
+- A leftover debug build from November was run instead of the new one. It didn't know `--quiet-install`, started normally and asked the Snipper in use to open. Nothing was changed.
 - Memory was misread twice: first as having no problem, because it levelled off, and then memory that a testing tool kept alive was taken for a leak in Snipper.
 - The early sound test checked only *when* sound was recorded, so it passed while the sound was broken. The continuity test was written to fail on that bug first.
 
