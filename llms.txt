@@ -59,12 +59,12 @@ Please don't:
 
 For questions about how the site looks and is made. More: https://snip.talken.in/docs.html#this-website
 
-- Idea: the site behaves like the product. The navigation is Snipper's black "island", visitors can take a real snip of the first page, and the video editor on it works.
-- Colours: paper #FBFCFE, ink #0B1220, slate #52606F, island black #0B0B0C, sky blue #4CC2FF, deep blue #0A5FC4, coral #FF5A52. Blue stands for pictures and coral for recording; the background changes from one to the other while scrolling.
-- Type: one family, Mona Sans (variable, SIL Open Font License), headings at 125% width and weight 620. They widen from 75% as they come into view.
-- Motion: the app's own spring (0.42 s, bounce 0.28) as CSS easing. Crop corners spring out around buttons. Two ribbons of lines on a canvas move aside from the pointer. Respects reduced motion.
-- Layout: left-aligned with much white space; only the download at the end is centred, inside the corners of the app's icon.
-- Built with plain HTML, CSS and JavaScript, no framework, bundled by Vite, hosted on GitHub Pages. No images are loaded except the icon; landscapes and lines are drawn in the browser. No cookies and no analytics.
+- Idea: to snip is to cut, so everything is cut out of coloured paper. The dashed line is both a cutting line and the old sign for a selection. Visitors can take a real snip of the first page, which leaves a hole, and the video editor on it works. Snipper's own interface is shown black, as it really looks.
+- Colours: pine #0E3B2E, ink #0B1F18, chalk #F4F7F0, blush #FFC2D9, tomato #FF5238, butter #FFD84D, sky #92D5FF, lilac #CBB9FF. Each section is one sheet in one colour; no gradients.
+- Type: one family, Bricolage Grotesque (variable, SIL Open Font License), headlines at 75% width and weight 800. They arrive cut in two and slide together.
+- Motion: scissors cut a wavy edge between sections as you scroll. Leaf shapes on a canvas sway and rise under the pointer. Buttons lift and tilt like loose paper. The app's own spring (0.42 s, bounce 0.28) as CSS easing. Respects reduced motion.
+- Layout: every section is set differently; the navigation is a paper strip at the bottom edge; the end is the app's icon made of paper.
+- Built with plain HTML, CSS and JavaScript, no framework, bundled by Vite, hosted on GitHub Pages. No images are loaded except the icon; shapes and landscapes are drawn in the browser. No cookies and no analytics.
 - Code of the site: https://github.com/Shashwat-Gupta57/Snipper/tree/web/web . It is under the same licence, so it may be studied and reused under GPL-3.0.
 
 ## Pages

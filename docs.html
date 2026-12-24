@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Snipper docs: how to do everything</title>
   <meta name="description" content="How to install and use Snipper: screenshots, recording, both editors, every setting, keyboard shortcuts, problems, privacy, and how it works.">
-  <meta name="theme-color" content="#fbfcfe">
+  <meta name="theme-color" content="#0e3b2e">
   <meta property="og:title" content="Snipper docs">
   <meta property="og:description" content="How to do everything in Snipper, and how it works.">
   <meta property="og:url" content="https://snip.talken.in/docs.html">
@@ -15,9 +15,9 @@
   <link rel="canonical" href="https://snip.talken.in/docs.html">
   <link rel="alternate" type="text/plain" href="https://snip.talken.in/llms-full.txt" title="These docs as plain text, for AI assistants">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <script type="module" crossorigin src="./assets/docs-D7Nt9kKy.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/parts-D2Gyq5-W.js">
-  <link rel="stylesheet" crossorigin href="./assets/docs-Cp3zbI21.css">
+  <script type="module" crossorigin src="./assets/docs-jwmJKAA7.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/parts-pRfUtaBZ.js">
+  <link rel="stylesheet" crossorigin href="./assets/docs-DMz9spN9.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -43,7 +43,6 @@
   </defs>
 </svg>
 <a class="skip" href="#docs">Skip to content</a>
-<canvas id="paths" aria-hidden="true"></canvas>
 
 <header id="ask" role="search">
   <div class="line">
@@ -56,6 +55,7 @@
 </header>
 
 <div class="docs-top">
+  <canvas id="paths" aria-hidden="true"></canvas>
   <h1><span class="ln">How to do</span> <span class="ln">everything.</span></h1>
   <p class="lead">Every button, setting and shortcut in Snipper, what to do when something doesn't work, and how it is made.</p>
 </div>
@@ -359,23 +359,24 @@ dotnet publish Snipper.App -c Release -o dist
 <section class="chapter"><h2 id="this-website">This website<a class="here" href="#this-website" aria-label="Link to: This website">#</a></h2>
 <p>How the site itself is designed and built, for anyone who wants to know or do something similar.</p>
 <h3 id="the-idea">The idea<a class="here" href="#the-idea" aria-label="Link to: The idea">#</a></h3>
-<p>The site is the product. Its navigation is Snipper&#39;s island, you can take a real snip of the first page, and the video editor there works. Everything around that stays quiet and white.</p>
+<p>To snip is to cut, so everything is cut out of coloured paper. The dashed line is both things at once: where scissors should go, and the oldest sign in Windows for &quot;selected&quot;. You can take a real snip of the first page, and it leaves a hole. The video editor there works too. Snipper&#39;s own toolbar and editors are shown black, as they really look.</p>
 <h3 id="colours">Colours<a class="here" href="#colours" aria-label="Link to: Colours">#</a></h3>
-<div class="table" tabindex="0" role="region" aria-label="Table"><table><thead><tr><th>Name</th><th>Value</th><th>Used for</th></tr></thead><tbody><tr><td>Paper</td><td><code>#FBFCFE</code></td><td>Background</td></tr><tr><td>Ink</td><td><code>#0B1220</code></td><td>Text and main buttons</td></tr><tr><td>Slate</td><td><code>#52606F</code></td><td>Secondary text</td></tr><tr><td>Island</td><td><code>#0B0B0C</code></td><td>The island, editors and the privacy section. The app&#39;s own black.</td></tr><tr><td>Sky</td><td><code>#4CC2FF</code></td><td>Still pictures, crop corners, choices. The app&#39;s accent.</td></tr><tr><td>Deep blue</td><td><code>#0A5FC4</code></td><td>Buttons under the mouse, links</td></tr><tr><td>Coral</td><td><code>#FF5A52</code></td><td>Recording. The dot in the app&#39;s icon.</td></tr></tbody></table></div>
-<p>Blue stands for pictures and coral for recording. The lines in the background change from one to the other as you scroll into the recording section.</p>
+<div class="table" tabindex="0" role="region" aria-label="Table"><table><thead><tr><th>Name</th><th>Value</th><th>Used for</th></tr></thead><tbody><tr><td>Pine</td><td><code>#0E3B2E</code></td><td>First screen, download</td></tr><tr><td>Ink</td><td><code>#0B1F18</code></td><td>Text</td></tr><tr><td>Chalk</td><td><code>#F4F7F0</code></td><td>Navigation, light buttons, the video section, these docs</td></tr><tr><td>Blush</td><td><code>#FFC2D9</code></td><td>Headlines on pine, the section about the key</td></tr><tr><td>Tomato</td><td><code>#FF5238</code></td><td>Download buttons, the section about recording</td></tr><tr><td>Butter</td><td><code>#FFD84D</code></td><td>The editing section, choices, the chapter you are in</td></tr><tr><td>Sky</td><td><code>#92D5FF</code></td><td>Area, window and full screen, the corners at the end</td></tr><tr><td>Lilac</td><td><code>#CBB9FF</code></td><td>Privacy</td></tr></tbody></table></div>
+<p>Each section is one sheet in one colour. There are no gradients; depth comes from shadows between sheets.</p>
 <h3 id="type">Type<a class="here" href="#type" aria-label="Link to: Type">#</a></h3>
-<p>One family, <a href="https://github.com/github/mona-sans">Mona Sans</a>, a variable font by GitHub under the SIL Open Font License. Headings use its widest cut, 125%, at weight 620, and widen from 75% when they come into view, the way the island opens. The font is part of the site and not loaded from anywhere else.</p>
+<p>One family, <a href="https://github.com/ateliertriay/bricolage">Bricolage Grotesque</a>, a variable font under the SIL Open Font License. Headlines use its narrowest width, 75%, at weight 800. They arrive cut in two, and the halves slide together. The font is part of the site and not loaded from anywhere else.</p>
 <h3 id="motion">Motion<a class="here" href="#motion" aria-label="Link to: Motion">#</a></h3>
 <ul>
-<li>Buttons and the island use the same spring formula and values as the app: 0.42 seconds with a bounce of 0.28 to open, 0.36 with 0.14 to glide.</li>
-<li>Crop corners, taken from the icon, spring out around a button under the mouse.</li>
-<li>The lines in the background are two ribbons drawn on a canvas. They move aside from the pointer in proportion to their distance, so that they never cross or kink.</li>
+<li>Scissors cut a wavy line between two sections as you scroll, and cut back when you scroll up.</li>
+<li>The shapes on the first screen sway, slide over each other with the pointer and the scrolling, and rise under the pointer. They are drawn on a canvas.</li>
+<li>Buttons are loose pieces of paper: under the mouse they lift, tilt, and show the dashed line they were cut along.</li>
+<li>Buttons and the navigation use the same spring formula and values as the app: 0.42 seconds with a bounce of 0.28 to open, 0.36 with 0.14 to glide.</li>
 <li>With reduced motion turned on in your system, nothing moves by itself.</li>
 </ul>
 <h3 id="layout">Layout<a class="here" href="#layout" aria-label="Link to: Layout">#</a></h3>
-<p>Headings and text are aligned to the left with a lot of space around them; only the download at the end is centred, inside the corners of the icon. The page tells one story: capture, record, edit, privacy, download.</p>
+<p>Every section is set differently: headline and text at opposite sides, text beside the editor, centred above the video, a list of strips. Navigation is a strip of paper at the bottom edge. The end is the app&#39;s icon made of paper, a red disc inside four corners. The page tells one story: capture, record, edit, privacy, download.</p>
 <h3 id="what-it-is-made-of">What it is made of<a class="here" href="#what-it-is-made-of" aria-label="Link to: What it is made of">#</a></h3>
-<p>Plain HTML, CSS and JavaScript without a framework, bundled by Vite. No pictures are loaded: landscapes, video and lines are drawn in the browser. These docs are Markdown files, and the build turns them into this page and into <a href="https://snip.talken.in/llms-full.txt">llms-full.txt</a> for AI assistants. It is hosted on GitHub Pages. The code is on the <a href="https://github.com/Shashwat-Gupta57/Snipper/tree/web/web">branch web</a>.</p>
+<p>Plain HTML, CSS and JavaScript without a framework, bundled by Vite. No pictures are loaded: shapes, landscapes and video are drawn in the browser. These docs are Markdown files, and the build turns them into this page and into <a href="https://snip.talken.in/llms-full.txt">llms-full.txt</a> for AI assistants. It is hosted on GitHub Pages. The code is on the <a href="https://github.com/Shashwat-Gupta57/Snipper/tree/web/web">branch web</a>.</p>
 </section>
 <section class="chapter"><h2 id="questions-and-answers">Questions and answers<a class="here" href="#questions-and-answers" aria-label="Link to: Questions and answers">#</a></h2>
 <h4 id="is-snipper-free">Is Snipper free?<a class="here" href="#is-snipper-free" aria-label="Link to: Is Snipper free?">#</a></h4>
