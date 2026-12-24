@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <!-- Only the site's own files. Cloudflare adds an analytics script to pages on this domain, which this keeps from running. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; connect-src 'self' blob:">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Snipper: screenshots and screen recording for Windows 11</title>
   <meta name="description" content="Take a picture of an area, a window or the whole screen, or record it at up to 120 fps. Free and open source, for Windows 11.">
@@ -12,6 +14,7 @@
   <meta property="og:url" content="https://snip.talken.in/">
   <meta property="og:image" content="https://snip.talken.in/share.png">
   <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://snip.talken.in/">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <script type="module" crossorigin src="./assets/index-Gu5eUd-Z.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-BH2J1_m2.css">
