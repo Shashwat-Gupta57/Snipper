@@ -49,8 +49,9 @@ export class Ribbons {
       let px, py
       for (let s = 0; s <= steps; s++) {
         const x = xs[s]; let y = mid[s] + k * wide[s] + 9 * Math.sin(bend[s] + k * 5)
-        const dx = x - this.x, dy = y - this.y, near = Math.exp(-(dx * dx + dy * dy) / 26000)
-        y += Math.sign(dy || 1) * near * 34
+        // Less the closer a line is to the pointer's height, so that lines keep their order and never kink.
+        const dx = x - this.x, dy = y - this.y
+        y += dy * .9 * Math.exp(-(dx * dx + dy * dy) / 30000)
         if (s) c.quadraticCurveTo(px, py, (px + x) / 2, (py + y) / 2); else c.moveTo(x, y)
         px = x; py = y
       }

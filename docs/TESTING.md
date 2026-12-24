@@ -191,6 +191,7 @@ Checked on 24 December 2026 in headless Microsoft Edge on the test PC, at 1440×
 | Edge choice, F6 key, editing tools | Pass |
 | Video editor: restore, trim, split, remove, 2× | Pass, lengths are right |
 | Requests to other servers | None locally. On the domain, Cloudflare's added analytics script loaded; now blocked by the page. |
+| Background lines near the pointer | Reported: lines kinked where they crossed the pointer's height, because the push changed direction there at once. Fixed, compared side by side. |
 | Reduced motion | Sections that came into view stayed undrawn; fixed and passed |
 
 **Not tested:** Firefox, Safari, real phones, slow computers, screen readers, **Copy** and **Save** of a snip.
