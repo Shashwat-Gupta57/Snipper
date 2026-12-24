@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Snipper: screenshots and screen recording for Windows 11</title>
   <meta name="description" content="Take a picture of an area, a window or the whole screen, or record it at up to 120 fps. Free and open source, for Windows 11.">
-  <meta name="theme-color" content="#fbfcfe">
+  <meta name="theme-color" content="#0e3b2e">
   <meta property="og:title" content="Snipper">
   <meta property="og:description" content="Just the part you want. Screenshots and screen recording for Windows 11, free and open source.">
   <meta property="og:type" content="website">
@@ -45,8 +45,6 @@
 </svg>
 
 <a class="skip" href="#main">Skip to content</a>
-<canvas id="paths" aria-hidden="true"></canvas>
-
 <header id="island" data-view="nav">
   <nav class="view" data-name="nav" aria-label="Main">
     <a class="brand" href="#top"><img src="./icon.svg" alt="" width="26" height="26">Snipper</a>
@@ -72,7 +70,8 @@
 <div id="capture-layer" hidden><div id="sel"><span id="size"></span></div></div>
 
 <main id="main">
-  <section class="hero" id="top" data-art="1,0,0">
+  <section class="hero" id="top">
+    <canvas id="paths" aria-hidden="true"></canvas>
     <div class="hero-in">
       <h1 data-snip><span class="ln">Just <span class="target">the part<i class="frame" aria-hidden="true"></i></span></span> <span class="ln">you want.</span></h1>
       <p class="lead" data-snip>Snipper takes screenshots and records your screen on Windows 11. Pick an area, a window or everything.</p>
@@ -83,7 +82,7 @@
     </div>
   </section>
 
-  <section class="key" id="capture" data-art=".35,.1,0">
+  <section class="key" id="capture" data-cut="#ffc2d9" data-snips="#ff5238">
     <div class="head">
       <h2><span class="ln">One key,</span> <span class="ln">and it drops in.</span></h2>
       <p>F6, Alt+Shift+S or a shortcut of your own. Snipper comes in from the edge you choose, and leaves when you are done.</p>
@@ -104,7 +103,7 @@
     </div>
   </section>
 
-  <section class="modes" data-art=".18,.2,.15" aria-label="Area, window or full screen">
+  <section class="modes" data-cut="#0b1f18" data-snips="#0e3b2e" aria-label="Area, window or full screen">
     <div class="pin">
       <div class="words">
         <div class="word"><h2>Area</h2><p>Drag a box around it. The size shows as you go.</p></div>
@@ -123,7 +122,7 @@
     </div>
   </section>
 
-  <section class="record" id="record" data-art=".85,.05,1">
+  <section class="record" id="record" data-cut="#0b1f18" data-snips="#0b1f18">
     <div class="head">
       <h2><span class="ln">Record it</span> <span class="ln">as it moves.</span></h2>
       <p>Up to 120 frames a second. They stay on your graphics card from capture to encoder.</p>
@@ -140,17 +139,17 @@
     </dl>
   </section>
 
-  <section class="edit" id="edit" data-art=".25,.15,.5">
+  <section class="edit" id="edit" data-cut="#0b1f18" data-snips="#0e3b2e">
     <div class="head">
       <h2><span class="ln">Point at</span> <span class="ln">what matters.</span></h2>
       <p>The editor grows out of the result. Pick a tool to put its mark on the picture, or take it off.</p>
     </div>
     <div class="editor" data-par="-.03">
       <svg id="ticket" viewBox="0 0 960 500" role="img" aria-label="A screenshot of a train ticket, marked up in Snipper">
-        <rect width="960" height="500" fill="#f4f7fb"/>
+        <rect width="960" height="500" fill="#92d5ff"/>
         <rect x="90" y="60" width="780" height="380" rx="26" fill="#fff"/>
         <path d="M640 60v380" stroke="#d5dde7" stroke-width="2" stroke-dasharray="3 9"/>
-        <g fill="#0b1220" font-weight="600">
+        <g fill="#0b1f18" font-weight="600">
           <text x="134" y="122" font-size="22">Night train 417</text>
           <text x="134" y="222" font-size="64">21:40</text><text x="424" y="222" font-size="64">06:55</text>
           <text x="134" y="362" font-size="24">Coach 9</text><text x="284" y="362" font-size="24">Berth 32, upper</text>
@@ -168,7 +167,7 @@
           <g data-mark="Box"><rect pathLength="1" x="118" y="160" width="190" height="112" rx="10"/></g>
           <g data-mark="Draw"><path pathLength="1" d="M790 190c-2-52-60-58-92-40s-46 66-12 88 98 8 106-34c4-24-10-46-34-56"/></g>
           <g data-mark="Arrow"><path pathLength="1" d="M560 420 664 262"/><path pathLength="1" d="m622 276 42-14 6 44"/></g>
-          <g data-mark="Text"><text x="372" y="462" stroke="none" fill="#ff5a52" font-size="34" font-weight="650">Meet me here</text></g>
+          <g data-mark="Text"><text x="318" y="428" stroke="none" fill="#ff5a52" font-size="34" font-weight="650">Meet me here</text></g>
           <g data-mark="Crop"><path class="shade" stroke="none" fill="#0b0b0c" fill-opacity=".55" fill-rule="evenodd" d="M0 0h960v500H0zM64 36v428h832V36z"/><path pathLength="1" stroke="#fff" stroke-linecap="butt" d="M64 86V36h50M846 36h50v50M896 414v50h-50M114 464H64v-50"/></g>
         </g>
       </svg>
@@ -176,7 +175,7 @@
     </div>
   </section>
 
-  <section class="film" data-art=".5,.1,.8">
+  <section class="film" data-cut="#0b1f18" data-snips="#ff5238">
     <div class="head">
       <h2><span class="ln">Keep only</span> <span class="ln">the good seconds.</span></h2>
       <p>Drag the ends, split it, drop a part from the middle, change the speed. This one works, so try it.</p>
@@ -201,7 +200,7 @@
     </div>
   </section>
 
-  <section class="vault" id="privacy" data-art="0,0,0">
+  <section class="vault" id="privacy">
     <div class="shell">
       <canvas id="paths2" aria-hidden="true"></canvas>
       <div class="vault-in">
@@ -218,7 +217,8 @@
     </div>
   </section>
 
-  <section class="get-it" id="download" data-art=".7,.05,.35">
+  <section class="get-it" id="download" data-cut="#0b1f18" data-snips="#ff5238">
+    <div class="sun" aria-hidden="true"></div>
     <div class="corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="get-in">
       <h2><span class="ln">Get Snipper</span></h2>

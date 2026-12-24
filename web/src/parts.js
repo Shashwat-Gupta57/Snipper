@@ -30,3 +30,8 @@ export function springs() {
   document.documentElement.style.setProperty('--open', spring(.42, .28))
   document.documentElement.style.setProperty('--glide', spring(.36, .14))
 }
+
+/** Headings are cut through the middle by style.css, which needs their words a second time. */
+export function slice(headings) {
+  for (const h of headings) { for (const l of h.querySelectorAll('.ln')) l.dataset.t = l.textContent; h.classList.add('sliced') }
+}

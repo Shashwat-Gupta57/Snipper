@@ -181,7 +181,7 @@ Checked on 20 December 2026 with real installs of a separate copy, built from th
 
 ### Website
 
-Checked on 24 December 2026 in headless Microsoft Edge on the test PC, at 1440×860 and 390×844.
+Checked on 24 December 2026 in headless Microsoft Edge on the test PC, at 1440×860 and 390×844. Repeated the same day after the site was redesigned, also at 1024×700 and 1920×1080.
 
 | Case | Result |
 |---|---|
@@ -194,6 +194,9 @@ Checked on 24 December 2026 in headless Microsoft Edge on the test PC, at 1440×
 | Docs page: search with 16 questions, jumping to answers, nothing wider than a phone's screen | Pass. The order of answers was improved afterwards. |
 | Reading as an AI | On 24 December 2026 Cloudflare answered GPTBot and ClaudeBot with 403. ChatGPT-User, Claude-User and PerplexityBot got the page. |
 | Background lines near the pointer | Reported: lines kinked where they crossed the pointer's height, because the push changed direction there at once. Fixed, compared side by side. |
+| Redesign: width | On phones the scissors made the page wider than the screen, and the navigation fell out of view. Fixed, passed at all four sizes. |
+| Redesign: docs page | Reported: dark text on a dark ground, because the first page's section colour also applied to the chapters. Fixed before publishing. |
+| Redesign: drawing speed | 164–167 pictures a second; 89 once at 1440×860, while three other browsers were tested at the same time |
 | Reduced motion | Sections that came into view stayed undrawn; fixed and passed |
 
 **Not tested:** Firefox, Safari, real phones, slow computers, screen readers, **Copy** and **Save** of a snip.

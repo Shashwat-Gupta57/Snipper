@@ -1,7 +1,7 @@
-import { Ribbons, clamp, still } from './art.js'
-import { springs } from './parts.js'
+import { Cutouts, still } from './art.js'
+import { slice, springs } from './parts.js'
 const $ = (q, e = document) => e.querySelector(q), $$ = (q, e = document) => [...e.querySelectorAll(q)]
-springs()
+springs(); slice([$('h1')]); requestAnimationFrame(() => $('h1').classList.add('seen'))
 
 /* Search. Each table row, and each part under a heading, is one answer. */
 const ask = $('#ask'), input = $('input', ask), list = $('#found')
@@ -94,12 +94,15 @@ function follow() {
 }
 addEventListener('scroll', follow, { passive: true }); follow()
 
-/* The lines behind the first screen */
-const art = new Ribbons($('#paths'))
-addEventListener('pointermove', e => { art.x = e.clientX; art.y = e.clientY + scrollY }, { passive: true })
+/* The shapes behind the first words */
+const art = new Cutouts($('#paths'), [
+  ['disc', '#ffd84d', .9, .3, .2, 0, .3], ['frond', '#1b5a46', .7, 1.1, .8, -.3, .2, 7, .3],
+  ['frond', '#ffc2d9', .97, 1.12, .8, -.2, .6, 6, .28], ['frond', '#ff5238', .83, 1.12, .55, .12, 1, 6, .28], ['frond', '#92d5ff', .74, 1.14, .38, .4, 1.3, 5, .3],
+])
+addEventListener('pointermove', e => { art.x = e.clientX; art.y = e.clientY + scrollY; art.look = (e.clientX / innerWidth - .5) * 2 }, { passive: true })
 addEventListener('resize', () => { art.resize(); if (still) art.draw(15) })
 function frame(ms) {
-  if (scrollY < innerHeight) { art.alpha = .55 * clamp(1 - scrollY / innerHeight * 1.2); art.lift = .12; art.draw(ms / 1000 + 14) }
+  if (scrollY < innerHeight) { art.lift = scrollY / innerHeight; art.draw(ms / 1000 + 14) }
   if (!still) requestAnimationFrame(frame)
 }
 frame(0)
