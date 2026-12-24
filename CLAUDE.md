@@ -11,7 +11,7 @@ The documentation is part of every change. Transparency is a goal of this projec
 | Installing or uninstalling; anything installed must also be removed by `Snipper.Unins` | `docs/INSTALLING.md` |
 | A dependency | `THIRD-PARTY-NOTICES.md` as well |
 | Release or update steps | `docs/RELEASING.md` |
-| Anything users notice | `CHANGELOG.md`, `README.md` |
+| Anything users notice | `CHANGELOG.md`, `README.md`, and on the branch `web`: the chapter in `web/docs/` and, for facts, `web/public/llms.txt`; then `npm run deploy` in `web` |
 
 Record only what was measured or read in the code, and mark what is calculated or unknown. This repository is public: no personal names, paths, e-mail addresses or screen contents.
 

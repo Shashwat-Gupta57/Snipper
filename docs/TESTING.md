@@ -191,6 +191,8 @@ Checked on 24 December 2026 in headless Microsoft Edge on the test PC, at 1440×
 | Edge choice, F6 key, editing tools | Pass |
 | Video editor: restore, trim, split, remove, 2× | Pass, lengths are right |
 | Requests to other servers | None locally. On the domain, Cloudflare's added analytics script loaded; now blocked by the page. |
+| Docs page: search with 16 questions, jumping to answers, nothing wider than a phone's screen | Pass. The order of answers was improved afterwards. |
+| Reading as an AI | On 24 December 2026 Cloudflare answered GPTBot and ClaudeBot with 403. ChatGPT-User, Claude-User and PerplexityBot got the page. |
 | Background lines near the pointer | Reported: lines kinked where they crossed the pointer's height, because the push changed direction there at once. Fixed, compared side by side. |
 | Reduced motion | Sections that came into view stayed undrawn; fixed and passed |
 
