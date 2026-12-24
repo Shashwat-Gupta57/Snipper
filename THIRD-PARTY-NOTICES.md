@@ -12,7 +12,7 @@ Snipper is licensed under [GPL-3.0](LICENSE). `Snipper.exe` also contains these 
 
 .NET also brings two Microsoft libraries that are not open source: the Direct3D shader compiler (`D3DCompiler_47`) and the Visual C++ runtime (`vcruntime140`).
 
-The website, not the exe, contains the font Mona Sans, Copyright 2022 The Mona Sans Project Authors, under the [SIL Open Font License 1.1](https://github.com/Shashwat-Gupta57/Snipper/blob/web/web/public/mona-sans-licence.txt).
+The website, not the exe, contains the font Bricolage Grotesque, Copyright 2022 The Bricolage Grotesque Project Authors, under the [SIL Open Font License 1.1](https://github.com/Shashwat-Gupta57/Snipper/blob/web/web/public/bricolage-grotesque-licence.txt).
 
 ## MIT licence
 

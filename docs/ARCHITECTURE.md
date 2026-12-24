@@ -171,17 +171,17 @@ A second copy signals the first through the named event `Local\Snipper.Open` and
 
 ### The website
 
-[snip.talken.in](https://snip.talken.in/): one page in plain HTML, CSS and JavaScript, bundled by Vite. No picture is loaded: the background, wallpapers and video are drawn in the browser. The previews are redrawn versions of Snipper's interface, not screenshots.
+[snip.talken.in](https://snip.talken.in/): one page in plain HTML, CSS and JavaScript, bundled by Vite. No picture is loaded: the paper shapes, wallpapers and video are drawn in the browser. The previews are redrawn versions of Snipper's interface, not screenshots.
 
 | File in `web` | What it holds |
 |---|---|
 | `index.html` | All text and structure |
 | `src/style.css` | Looks and transitions |
-| `src/main.js` | Scrolling, parallax, the shortcut, shape and frame rate sections; the springs of `Motion.cs` as CSS curves |
-| `src/art.js` | Draws the flowing paths, and the landscape used as wallpaper and video |
-| `src/snip.js` | The island at the top, and taking a real snip of the first screen |
+| `src/main.js` | Scrolling, parallax, the scissors between sections, the shortcut, shape and frame rate sections |
+| `src/art.js` | Draws the paper shapes, and the landscape used as wallpaper and video |
+| `src/snip.js` | The navigation strip, and taking a real snip of the first screen, which leaves a hole |
 | `src/film.js` | The small video editor |
-| `src/parts.js` | Sliding choices, icons |
+| `src/parts.js` | Sliding choices, icons, headlines cut in two; the springs of `Motion.cs` as CSS curves |
 | `docs/*.md` | The documentation for users, one file per chapter, in the order of their numbers. The only source: the build makes `docs.html` and `llms-full.txt` from it, and fails on two headings with the same name or a link to a missing one. |
 | `docs.html`, `src/docs.css`, `src/docs.js` | The page around it, its looks, and the search. Each table row and each part under a heading is one answer. |
 | `vite.config.js` | Turns the chapters into the page and the text file |
@@ -199,4 +199,4 @@ With reduced motion turned on in the system, nothing moves by itself.
 
 They bring in Vortice.DXGI, Vortice.DirectX, Vortice.Mathematics, SharpGen.Runtime (a 2.4.2 beta, required by Vortice), NAudio.Core and System.Numerics.Tensors. The tests also need ffmpeg and ffprobe on the PATH; the app does not.
 
-The website uses the font Mona Sans (`@fontsource-variable/mona-sans` 5.3.1), Vite and marked to build, and gh-pages to publish. None of it is part of Snipper.exe.
+The website uses the font Bricolage Grotesque (`@fontsource-variable/bricolage-grotesque` 5.3.2), Vite and marked to build, and gh-pages to publish. None of it is part of Snipper.exe.
