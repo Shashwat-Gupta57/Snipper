@@ -179,6 +179,22 @@ Checked on 20 December 2026 with real installs of a separate copy, built from th
 
 **Not tested:** the released file itself, replacing a version before 2.5.0, a recording during the update, failing while replacing, a full disk, running as administrator, antivirus software, choosing a shortcut afterwards.
 
+### Website
+
+Checked on 24 December 2026 in headless Microsoft Edge on the test PC, at 1440×860 and 390×844.
+
+| Case | Result |
+|---|---|
+| Nothing wider than the page, no cut-off headings, no script errors | Pass |
+| Drawing speed | 164–167 pictures a second, the screen's limit |
+| Snip by dragging and by keyboard, enlarge, Esc | Pass |
+| Edge choice, F6 key, editing tools | Pass |
+| Video editor: restore, trim, split, remove, 2× | Pass, lengths are right |
+| Requests to other servers | None |
+| Reduced motion | Sections that came into view stayed undrawn; fixed and passed |
+
+**Not tested:** Firefox, Safari, real phones, slow computers, screen readers, **Copy** and **Save** of a snip.
+
 ## Failures
 
 ### Still open

@@ -13,6 +13,21 @@ git push origin v1.3.0
 
 [release.yml](../.github/workflows/release.yml) then builds `Snipper.exe` on GitHub's computers, attaches it with the licence files to a draft release, and publishes the draft. The version in the exe comes from the tag. The automated tests are not run there, because they need a real screen and sound device. Run them first.
 
+## Publish the website
+
+The source is in `web` on the branch `web`. What visitors get is the built copy on the branch `gh-pages`. Needs Node.js.
+
+```
+cd web
+npm install
+npm run dev       # look at it locally
+npm run deploy    # build and publish
+```
+
+The site is at [snip.talken.in](https://snip.talken.in/). `web/public/CNAME` names that domain and must stay, or publishing removes it. The domain's DNS is at Cloudflare and points to GitHub Pages.
+
+Its download buttons always give the newest release. The exe's size on the page is typed by hand.
+
 ## Local copies for testing
 
 Each version is also built into its own folder, so it can be tried without downloading. Git ignores `dist`.
