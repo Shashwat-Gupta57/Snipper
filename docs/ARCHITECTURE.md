@@ -165,8 +165,26 @@ A second copy signals the first through the named event `Local\Snipper.Open` and
 | `Snipper.Tests/Program.cs` | All automated tests |
 | `.github/workflows/release.yml` | Builds and publishes a release when a version tag is pushed |
 | `Snipper.slnx` | Solution file |
+| `web/` | The website, on the branch `web`; see below |
 | `LICENSE`, `THIRD-PARTY-NOTICES.md` | GPL-3.0, and the licences of components |
 | `CLAUDE.md` | Instructions for AI coding assistants working here |
+
+### The website
+
+One page in plain HTML, CSS and JavaScript, bundled by Vite. No picture is loaded: the background, wallpapers and video are drawn in the browser. The previews are redrawn versions of Snipper's interface, not screenshots.
+
+| File in `web` | What it holds |
+|---|---|
+| `index.html` | All text and structure |
+| `src/style.css` | Looks and transitions |
+| `src/main.js` | Scrolling, parallax, the shortcut, shape and frame rate sections; the springs of `Motion.cs` as CSS curves |
+| `src/art.js` | Draws the flowing paths, and the landscape used as wallpaper and video |
+| `src/snip.js` | The island at the top, and taking a real snip of the first screen |
+| `src/film.js` | The small video editor |
+| `src/parts.js` | Sliding choices, icons |
+| `public/` | Icon, picture for shared links, font licence |
+
+With reduced motion turned on in the system, nothing moves by itself.
 
 ## Dependencies
 
@@ -176,3 +194,5 @@ A second copy signals the first through the named event `Local\Snipper.Open` and
 | NAudio.Wasapi | 3.3.0 | Sound capture, reading the sound of a video |
 
 They bring in Vortice.DXGI, Vortice.DirectX, Vortice.Mathematics, SharpGen.Runtime (a 2.4.2 beta, required by Vortice), NAudio.Core and System.Numerics.Tensors. The tests also need ffmpeg and ffprobe on the PATH; the app does not.
+
+The website uses the font Mona Sans (`@fontsource-variable/mona-sans` 5.3.1), Vite to build and gh-pages to publish. None of it is part of Snipper.exe.

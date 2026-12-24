@@ -90,6 +90,10 @@ A quiet install turns on **Start with Windows** only when it is told to. Nothing
 
 There is currently no setting to turn off the update check. A firewall can block it; Snipper works without it.
 
+### The website
+
+The website sets no cookies, stores nothing in the browser, has no analytics and loads nothing from other servers; the font is part of it. It is hosted by GitHub Pages, so GitHub sees visitors' IP addresses. A snip taken on it is a picture of the page itself, made in the browser and never sent. **Copy** writes it to the clipboard, **Save** downloads it.
+
 ## Memory
 
 | What | Size | Source |
