@@ -171,7 +171,7 @@ A second copy signals the first through the named event `Local\Snipper.Open` and
 
 ### The website
 
-One page in plain HTML, CSS and JavaScript, bundled by Vite. No picture is loaded: the background, wallpapers and video are drawn in the browser. The previews are redrawn versions of Snipper's interface, not screenshots.
+[snip.talken.in](https://snip.talken.in/): one page in plain HTML, CSS and JavaScript, bundled by Vite. No picture is loaded: the background, wallpapers and video are drawn in the browser. The previews are redrawn versions of Snipper's interface, not screenshots.
 
 | File in `web` | What it holds |
 |---|---|
@@ -182,7 +182,7 @@ One page in plain HTML, CSS and JavaScript, bundled by Vite. No picture is loade
 | `src/snip.js` | The island at the top, and taking a real snip of the first screen |
 | `src/film.js` | The small video editor |
 | `src/parts.js` | Sliding choices, icons |
-| `public/` | Icon, picture for shared links, font licence |
+| `public/` | Icon, picture for shared links, font licence, and `CNAME` with the site's domain |
 
 With reduced motion turned on in the system, nothing moves by itself.
 

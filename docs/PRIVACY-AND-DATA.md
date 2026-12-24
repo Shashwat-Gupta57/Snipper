@@ -92,7 +92,7 @@ There is currently no setting to turn off the update check. A firewall can block
 
 ### The website
 
-The website sets no cookies, stores nothing in the browser, has no analytics and loads nothing from other servers; the font is part of it. It is hosted by GitHub Pages, so GitHub sees visitors' IP addresses. A snip taken on it is a picture of the page itself, made in the browser and never sent. **Copy** writes it to the clipboard, **Save** downloads it.
+[snip.talken.in](https://snip.talken.in/) sets no cookies, stores nothing in the browser, has no analytics and loads nothing from other servers; the font is part of it. It is hosted by GitHub Pages and reached through Cloudflare, so Cloudflare sees visitors' IP addresses, and GitHub may. A snip taken on it is a picture of the page itself, made in the browser and never sent. **Copy** writes it to the clipboard, **Save** downloads it.
 
 ## Memory
 

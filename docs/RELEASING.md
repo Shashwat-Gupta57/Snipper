@@ -24,6 +24,8 @@ npm run dev       # look at it locally
 npm run deploy    # build and publish
 ```
 
+The site is at [snip.talken.in](https://snip.talken.in/). `web/public/CNAME` names that domain and must stay, or publishing removes it. The domain's DNS is at Cloudflare and points to GitHub Pages.
+
 Its download buttons always give the newest release. The exe's size on the page is typed by hand.
 
 ## Local copies for testing

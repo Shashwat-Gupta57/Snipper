@@ -2,7 +2,7 @@
 
 Screenshots and screen recording for Windows 11, in one exe. Pick an area, a window or a whole screen, then take a picture or record it at up to 120 fps. Frames stay on the GPU from capture to encoder.
 
-**[See it on the website](https://shashwat-gupta57.github.io/Snipper/)**, where you can try a snip and the video editor.
+**[snip.talken.in](https://snip.talken.in/)**, where you can try a snip and the video editor.
 
 **[Download Snipper.exe](https://github.com/Shashwat-Gupta57/Snipper/releases/latest)**. Run it and it installs itself for you, without administrator rights. The exe is not code-signed, so Windows may warn you the first time.
 
