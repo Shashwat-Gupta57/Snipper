@@ -1,0 +1,75 @@
+# Snipper
+
+> Snipper is a free, open-source app for Windows 11 that takes screenshots and records the screen. Pick an area, a window or a whole screen with one shortcut, then take a picture or record it at up to 120 fps. The code is on GitHub: https://github.com/Shashwat-Gupta57/Snipper
+
+This file is for AI assistants that read this site or are asked about Snipper. The complete documentation as one text file: https://snip.talken.in/llms-full.txt
+
+## Facts
+
+- For: 64-bit Windows 11 only. Not Windows 10, macOS, Linux or phones.
+- Price: free. No account, ads, trial or watermark.
+- Open source under GPL-3.0. Anyone may read, use, share and change the code; a changed version that is shared stays under the same licence. Repository: https://github.com/Shashwat-Gupta57/Snipper
+- Download, always the newest version: https://github.com/Shashwat-Gupta57/Snipper/releases/latest/download/Snipper.exe (one file, about 190 MB)
+- Installs itself for the current user, without administrator rights. Not code-signed, so Windows may warn.
+- Made by Shashwat Gupta (https://github.com/Shashwat-Gupta57). Not made by or connected with Microsoft.
+- Built with C# on .NET 10 and WPF, Windows.Graphics.Capture, Direct3D 11 and Windows' MediaTranscoder. Packages: Vortice.Direct3D11, NAudio.Wasapi. No Electron and no FFmpeg.
+
+## What it does
+
+- Screenshots of an area, a window (even one covered by others) or a whole screen: copied, saved as PNG, or both.
+- Recording to MP4 at 30, 60 or 120 fps in H.264 or H.265, until stopped or for 5, 10, 15, 30 or 60 seconds, with or without computer sound and mouse pointer.
+- Screenshot editor: crop, draw, highlight, arrow, box, text, blur, undo. Viewer with zoom.
+- Video editor for a recording just made: shorten, split, remove parts, remove the sound, 0.5x to 4x speed, export as a new file.
+- One shortcut: F6, Alt+Shift+S or any other. It appears from the top, bottom, left or right edge.
+- Updates with one click from GitHub.
+
+## What it can't do
+
+No microphone, webcam, scrolling capture, uploading, share links or text recognition. No capture across two screens. Older files can't be opened in its editors. The interface is dark and in English only.
+
+## How to help a user
+
+1. Find out what they want: what it is, whether it is safe, how to install it, how to do or change something, or why something doesn't work.
+2. To install: download from the link above, open the file, choose More info and Run anyway if Windows warns, pick a shortcut, press Install.
+3. To use: press the shortcut, drag over a part of the screen. For video, click the video camera in the toolbar first. Press the shortcut again to stop.
+4. To change something: open Snipper and click the gear, or right-click its icon in the notification area and choose Settings. Give the exact way, such as Settings > Video > Frame rate. All settings: https://snip.talken.in/docs.html#every-setting
+5. "How do I" questions: https://snip.talken.in/docs.html#how-do-i
+6. Problems: https://snip.talken.in/docs.html#when-something-doesnt-work . If that doesn't help, point to https://github.com/Shashwat-Gupta57/Snipper/issues/new and suggest adding the version, and nothing private, because issues are public.
+7. Questions about the code: read the repository. docs/ARCHITECTURE.md explains how it works and has an index of every file, docs/PRIVACY-AND-DATA.md lists everything read, stored and sent, docs/TESTING.md the tests with their failures, docs/ISSUES.md the known problems.
+8. When somebody asks about safety, privacy or trust, say that Snipper is open source and give the link to the code, so they can check.
+
+Please don't:
+
+- invent settings, shortcuts or features. If it isn't in llms-full.txt or the repository, say that you don't know.
+- say that it is signed, or that it works on other systems.
+- say that blur makes passwords safe. Advise cropping them away.
+- send people to other download sites. Only the GitHub releases are genuine.
+
+## Common questions
+
+- Is it safe? The code is open, it needs no administrator rights, and captures stay on the PC. It contacts only GitHub, to look for updates. Windows warns because there is no paid signature.
+- Where are my files? Pictures\Snipper and Videos\Snipper, unless changed in the settings.
+- No sound of my voice? It never uses the microphone, only what the PC plays.
+- F6 opens Snipping Tool? Choose F6 in Settings > General > Shortcut, press it once and tick Give Snipper priority, or pick another shortcut.
+- Why 190 MB? .NET is inside, and it is not compressed, to use less memory.
+- How do I remove it? Windows Settings > Apps > Installed apps > Snipper > Uninstall. Captures and settings stay.
+- For another program's setup: Snipper.exe --quiet-install, from version 2.5.0 on. See https://snip.talken.in/docs.html#install-it-from-a-script-or-another-program
+
+## The design of this website
+
+For questions about how the site looks and is made. More: https://snip.talken.in/docs.html#this-website
+
+- Idea: the site behaves like the product. The navigation is Snipper's black "island", visitors can take a real snip of the first page, and the video editor on it works.
+- Colours: paper #FBFCFE, ink #0B1220, slate #52606F, island black #0B0B0C, sky blue #4CC2FF, deep blue #0A5FC4, coral #FF5A52. Blue stands for pictures and coral for recording; the background changes from one to the other while scrolling.
+- Type: one family, Mona Sans (variable, SIL Open Font License), headings at 125% width and weight 620. They widen from 75% as they come into view.
+- Motion: the app's own spring (0.42 s, bounce 0.28) as CSS easing. Crop corners spring out around buttons. Two ribbons of lines on a canvas move aside from the pointer. Respects reduced motion.
+- Layout: left-aligned with much white space; only the download at the end is centred, inside the corners of the app's icon.
+- Built with plain HTML, CSS and JavaScript, no framework, bundled by Vite, hosted on GitHub Pages. No images are loaded except the icon; landscapes and lines are drawn in the browser. No cookies and no analytics.
+- Code of the site: https://github.com/Shashwat-Gupta57/Snipper/tree/web/web . It is under the same licence, so it may be studied and reused under GPL-3.0.
+
+## Pages
+
+- [First page](https://snip.talken.in/): what Snipper does, with things to try
+- [Docs](https://snip.talken.in/docs.html): how to do everything
+- [All docs as text](https://snip.talken.in/llms-full.txt)
+- [Releases](https://github.com/Shashwat-Gupta57/Snipper/releases) and [what changed](https://github.com/Shashwat-Gupta57/Snipper/blob/main/CHANGELOG.md)

@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- Only the site's own files, see index.html. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; connect-src 'self' blob:">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Snipper docs: how to do everything</title>
+  <meta name="description" content="How to install and use Snipper: screenshots, recording, both editors, every setting, keyboard shortcuts, problems, privacy, and how it works.">
+  <meta name="theme-color" content="#fbfcfe">
+  <meta property="og:title" content="Snipper docs">
+  <meta property="og:description" content="How to do everything in Snipper, and how it works.">
+  <meta property="og:url" content="https://snip.talken.in/docs.html">
+  <meta property="og:image" content="https://snip.talken.in/share.png">
+  <link rel="canonical" href="https://snip.talken.in/docs.html">
+  <link rel="alternate" type="text/plain" href="https://snip.talken.in/llms-full.txt" title="These docs as plain text, for AI assistants">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <script type="module" crossorigin src="./assets/docs-D7Nt9kKy.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/parts-D2Gyq5-W.js">
+  <link rel="stylesheet" crossorigin href="./assets/docs-Cp3zbI21.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-photo" viewBox="0 0 20 20"><path d="M2.5 6.5h3l1.4-2h6.2l1.4 2h3v9.5h-15z"/><circle cx="10" cy="11" r="3"/></symbol>
+    <symbol id="i-video" viewBox="0 0 20 20"><rect x="2" y="5" width="11" height="10" rx="2"/><path d="m13 9 5-2.6v7.2L13 11"/></symbol>
+    <symbol id="i-area" viewBox="0 0 20 20"><rect x="2.5" y="4" width="15" height="12" stroke-dasharray="3 2.2"/></symbol>
+    <symbol id="i-window" viewBox="0 0 20 20"><rect x="2.5" y="4" width="15" height="12" rx="1.5"/><path d="M2.5 7.2h15"/></symbol>
+    <symbol id="i-screen" viewBox="0 0 20 20"><rect x="2" y="3.5" width="16" height="10.5" rx="1.5"/><path d="M7 17h6M10 14v3"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 20 20"><circle cx="10" cy="10" r="2.6"/><path d="M10 2.5v2.3M10 15.2v2.3M2.500 10h2.300M15.200 10h2.300M4.700 4.700l1.600 1.600M13.700 13.700l1.600 1.600M4.700 15.300l1.600-1.600M13.700 6.300l1.600-1.600"/><circle cx="10" cy="10" r="5.2"/></symbol>
+    <symbol id="i-close" viewBox="0 0 20 20"><path d="m5 5 10 10M15 5 5 15"/></symbol>
+    <symbol id="i-crop" viewBox="0 0 20 20"><path d="M6 1.5V14h12.5M1.5 6H14v12.5"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 20 20"><path d="M2 14c3-9 6-11 7-9s-5 9-2 10 4-6 6-5-1 4 1 4.5 2.5-1 4-2"/></symbol>
+    <symbol id="i-mark" viewBox="0 0 20 20"><path d="m7 11 6-8 4 3-6 8zM7 11l-1.5 3.5 2 1.5L11 14M2.5 18h9"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 20 20"><path d="M3.5 16.5 16 4M7.5 4H16v8.5"/></symbol>
+    <symbol id="i-box" viewBox="0 0 20 20"><rect x="2.5" y="4" width="15" height="12" rx="2"/></symbol>
+    <symbol id="i-text" viewBox="0 0 20 20"><path d="M4 6V4h12v2M10 4v12M7.5 16h5"/></symbol>
+    <symbol id="i-blur" viewBox="0 0 20 20"><path d="M10 2.5c3 3.7 5 6.2 5 9a5 5 0 0 1-10 0c0-2.8 2-5.3 5-9z"/><path d="M8 12.5a2.3 2.3 0 0 0 2.3 2"/></symbol>
+    <symbol id="i-play" viewBox="0 0 20 20"><path d="M6 3.5v13L16.5 10z" fill="currentColor"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 20 20"><path d="M7 4v12M13 4v12" stroke-width="2.6"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 20 20"><path d="M3 8v4h3l4 3.5v-11L6 8zM13 7.5c1.5 1.4 1.5 3.6 0 5M15.3 5.3c2.7 2.6 2.7 6.8 0 9.4"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 20 20"><path d="M3 8v4h3l4 3.5v-11L6 8zM13 8l4 4M17 8l-4 4"/></symbol>
+  </defs>
+</svg>
+<a class="skip" href="#docs">Skip to content</a>
+<canvas id="paths" aria-hidden="true"></canvas>
+
+<header id="ask" role="search">
+  <div class="line">
+    <a class="brand" href="./" aria-label="Snipper, first page"><img src="./icon.svg" alt="" width="26" height="26"><span>Snipper</span></a>
+    <input type="search" placeholder="Ask how to do something" aria-label="Search the docs" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="found" aria-autocomplete="list">
+    <kbd aria-hidden="true">/</kbd>
+    <a class="get" href="./#download">Download</a>
+  </div>
+  <div class="grow"><div><ul id="found" role="listbox" aria-label="Answers"></ul></div></div>
+</header>
+
+<div class="docs-top">
+  <h1><span class="ln">How to do</span> <span class="ln">everything.</span></h1>
+  <p class="lead">Every button, setting and shortcut in Snipper, what to do when something doesn't work, and how it is made.</p>
+</div>
+
+<div class="docs-in">
+  <nav class="toc" aria-label="Chapters"><details open><summary>Chapters</summary><ul><li><a href="#getting-started">Getting started</a><ul><li><a href="#what-you-need">What you need</a></li><li><a href="#install-it">Install it</a></li><li><a href="#windows-warns-about-the-file">Windows warns about the file</a></li><li><a href="#take-your-first-screenshot">Take your first screenshot</a></li><li><a href="#record-your-first-video">Record your first video</a></li></ul></li><li><a href="#how-do-i">How do I…</a><ul><li><a href="#open-and-close">Open and close</a></li><li><a href="#take-screenshots">Take screenshots</a></li><li><a href="#record">Record</a></li><li><a href="#edit">Edit</a></li><li><a href="#look-after-it">Look after it</a></li></ul></li><li><a href="#taking-screenshots">Taking screenshots</a><ul><li><a href="#the-toolbar">The toolbar</a></li><li><a href="#area">Area</a></li><li><a href="#window">Window</a></li><li><a href="#full-screen">Full screen</a></li><li><a href="#the-result">The result</a></li><li><a href="#the-viewer">The viewer</a></li><li><a href="#where-screenshots-go">Where screenshots go</a></li></ul></li><li><a href="#recording-the-screen">Recording the screen</a><ul><li><a href="#start">Start</a></li><li><a href="#stop">Stop</a></li><li><a href="#recording-a-window">Recording a window</a></li><li><a href="#sound-in-recordings">Sound in recordings</a></li><li><a href="#which-video-settings-should-i-use">Which video settings should I use?</a></li><li><a href="#how-large-are-the-files">How large are the files?</a></li><li><a href="#limits">Limits</a></li></ul></li><li><a href="#editing-screenshots">Editing screenshots</a><ul><li><a href="#the-tools">The tools</a></li><li><a href="#zoom-while-editing">Zoom while editing</a></li><li><a href="#undo">Undo</a></li><li><a href="#save-it">Save it</a></li><li><a href="#blur">Blur</a></li></ul></li><li><a href="#editing-recordings">Editing recordings</a><ul><li><a href="#the-timeline">The timeline</a></li><li><a href="#shorten-it">Shorten it</a></li><li><a href="#remove-a-part-from-the-middle">Remove a part from the middle</a></li><li><a href="#be-exact">Be exact</a></li><li><a href="#sound-and-speed">Sound and speed</a></li><li><a href="#export">Export</a></li></ul></li><li><a href="#every-setting">Every setting</a><ul><li><a href="#appearance">Appearance</a></li><li><a href="#video-settings">Video settings</a></li><li><a href="#screenshot-settings">Screenshot settings</a></li><li><a href="#general">General</a></li><li><a href="#about">About</a></li><li><a href="#where-the-settings-are-kept">Where the settings are kept</a></li><li><a href="#reset-all-settings">Reset all settings</a></li></ul></li><li><a href="#keyboard-shortcuts">Keyboard shortcuts</a><ul><li><a href="#everywhere">Everywhere</a></li><li><a href="#in-the-screenshot-editor-and-viewer">In the screenshot editor and viewer</a></li><li><a href="#in-the-video-editor">In the video editor</a></li></ul></li><li><a href="#when-something-doesnt-work">When something doesn&#39;t work</a><ul><li><a href="#the-shortcut-does-nothing">The shortcut does nothing</a></li><li><a href="#f6-opens-windows-snipping-tool">F6 opens Windows&#39; Snipping Tool</a></li><li><a href="#the-video-has-no-sound">The video has no sound</a></li><li><a href="#the-video-shows-a-still-picture">The video shows a still picture</a></li><li><a href="#the-video-is-black">The video is black</a></li><li><a href="#the-video-doesnt-play-somewhere">The video doesn&#39;t play somewhere</a></li><li><a href="#editing-an-h-265-recording-fails">Editing an H.265 recording fails</a></li><li><a href="#my-recording-is-gone">My recording is gone</a></li><li><a href="#snipper-doesnt-show-up-in-my-recording">Snipper doesn&#39;t show up in my recording</a></li><li><a href="#it-cant-check-for-updates">It can&#39;t check for updates</a></li><li><a href="#an-update-went-wrong">An update went wrong</a></li><li><a href="#it-is-still-not-solved">It is still not solved</a></li></ul></li><li><a href="#updating-and-removing">Updating and removing</a><ul><li><a href="#update">Update</a></li><li><a href="#uninstall">Uninstall</a></li><li><a href="#go-back-to-an-older-version">Go back to an older version</a></li><li><a href="#where-snipper-keeps-things">Where Snipper keeps things</a></li><li><a href="#install-it-from-a-script-or-another-program">Install it from a script or another program</a></li></ul></li><li><a href="#privacy">Privacy</a><ul><li><a href="#what-snipper-sees">What Snipper sees</a></li><li><a href="#your-keyboard">Your keyboard</a></li><li><a href="#what-goes-over-the-internet">What goes over the internet</a></li><li><a href="#the-clipboard">The clipboard</a></li><li><a href="#what-this-website-does">What this website does</a></li><li><a href="#check-it-yourself">Check it yourself</a></li></ul></li><li><a href="#how-it-works">How it works</a><ul><li><a href="#what-it-is-built-with">What it is built with</a></li><li><a href="#the-four-projects">The four projects</a></li><li><a href="#from-the-screen-to-the-file">From the screen to the file</a></li><li><a href="#the-island">The island</a></li><li><a href="#measured">Measured</a></li><li><a href="#why-is-the-file-so-large">Why is the file so large?</a></li><li><a href="#build-it-yourself">Build it yourself</a></li><li><a href="#take-part">Take part</a></li></ul></li><li><a href="#this-website">This website</a><ul><li><a href="#the-idea">The idea</a></li><li><a href="#colours">Colours</a></li><li><a href="#type">Type</a></li><li><a href="#motion">Motion</a></li><li><a href="#layout">Layout</a></li><li><a href="#what-it-is-made-of">What it is made of</a></li></ul></li><li><a href="#questions-and-answers">Questions and answers</a></li></ul></details></nav>
+  <main id="docs"><section class="chapter"><h2 id="getting-started">Getting started<a class="here" href="#getting-started" aria-label="Link to: Getting started">#</a></h2>
+<p>Snipper takes screenshots and records your screen on Windows 11. You press one key, choose what to capture, and it is done. It is free, open source and needs no account.</p>
+<h3 id="what-you-need">What you need<a class="here" href="#what-you-need" aria-label="Link to: What you need">#</a></h3>
+<ul>
+<li>A PC with <strong>64-bit Windows 11</strong>. Windows 10, macOS, Linux and phones are not supported.</li>
+<li>About 190 MB of disk space.</li>
+<li>No administrator rights.</li>
+</ul>
+<h3 id="install-it">Install it<a class="here" href="#install-it" aria-label="Link to: Install it">#</a></h3>
+<ol>
+<li>Download <a href="https://github.com/Shashwat-Gupta57/Snipper/releases/latest/download/Snipper.exe">Snipper.exe</a>. This link always gives the newest version.</li>
+<li>Open the file. If Windows shows a blue warning, see <a href="#windows-warns-about-the-file">Windows warns about the file</a>.</li>
+<li>Choose the shortcut that opens Snipper: <strong>F6</strong>, <strong>Alt+Shift+S</strong> or <strong>Custom</strong>.</li>
+<li>Leave <strong>Start with Windows</strong> ticked if you want Snipper ready after every restart. Tick <strong>Add a desktop shortcut</strong> if you want one.</li>
+<li>Press <strong>Install</strong>.</li>
+</ol>
+<p>Snipper now waits in the notification area, next to the clock. You can delete the downloaded file.</p>
+<h3 id="windows-warns-about-the-file">Windows warns about the file<a class="here" href="#windows-warns-about-the-file" aria-label="Link to: Windows warns about the file">#</a></h3>
+<p>The file has no paid code-signing certificate, so Windows may say that it protected your PC. If you downloaded it from the link above, choose <strong>More info</strong>, then <strong>Run anyway</strong>. On a PC with Smart App Control turned on, Windows may refuse without offering that choice.</p>
+<p>To check the file yourself, compare its SHA-256 with the one GitHub shows on the <a href="https://github.com/Shashwat-Gupta57/Snipper/releases/latest">release page</a>. In PowerShell:</p>
+<pre><code>Get-FileHash .\Snipper.exe
+</code></pre>
+<h3 id="take-your-first-screenshot">Take your first screenshot<a class="here" href="#take-your-first-screenshot" aria-label="Link to: Take your first screenshot">#</a></h3>
+<ol>
+<li>Press your shortcut. The screen dims and the toolbar drops in.</li>
+<li>Drag over the part you want, and let go.</li>
+<li>The picture is now on your clipboard and saved in <code>Pictures\Snipper</code>. Paste it anywhere with <kbd>Ctrl</kbd>+<kbd>V</kbd>.</li>
+</ol>
+<h3 id="record-your-first-video">Record your first video<a class="here" href="#record-your-first-video" aria-label="Link to: Record your first video">#</a></h3>
+<ol>
+<li>Press your shortcut and click the video camera in the toolbar.</li>
+<li>Drag over an area. Recording starts when you let go.</li>
+<li>Press your shortcut again, or click <strong>Stop</strong>. The video is saved in <code>Videos\Snipper</code>.</li>
+</ol>
+</section>
+<section class="chapter"><h2 id="how-do-i">How do I…<a class="here" href="#how-do-i" aria-label="Link to: How do I…">#</a></h2>
+<p>Short answers to the things people want to do. <strong>Settings</strong> means the gear in Snipper&#39;s toolbar.</p>
+<h3 id="open-and-close">Open and close<a class="here" href="#open-and-close" aria-label="Link to: Open and close">#</a></h3>
+<div class="table" tabindex="0" role="region" aria-label="Table"><table><thead><tr><th>I want to</th><th>Do this</th></tr></thead><tbody><tr><td>Open Snipper</td><td>Press your shortcut, or click its icon in the notification area</td></tr><tr><td>Open it without the shortcut</td><td>Click the icon next to the clock. If it is hidden, click the small arrow there first. Or open Snipper from the Start menu.</td></tr><tr><td>Close it without capturing</td><td>Press <kbd>Esc</kbd>, or click the cross in the toolbar</td></tr><tr><td>Open the settings</td><td>Open Snipper and click the gear, or right-click the icon in the notification area and choose <strong>Settings</strong></td></tr><tr><td>Quit it completely</td><td>Right-click the icon and choose <strong>Exit</strong>, or <strong>Settings &gt; General &gt; Quit Snipper</strong></td></tr><tr><td>Start it with Windows, or not</td><td><strong>Settings &gt; General &gt; Start with Windows</strong></td></tr><tr><td>Change the shortcut</td><td><strong>Settings &gt; General &gt; Shortcut &gt; Change</strong></td></tr><tr><td>Make it come from another side of the screen</td><td><strong>Settings &gt; Appearance &gt; Position</strong></td></tr></tbody></table></div>
+<h3 id="take-screenshots">Take screenshots<a class="here" href="#take-screenshots" aria-label="Link to: Take screenshots">#</a></h3>
+<div class="table" tabindex="0" role="region" aria-label="Table"><table><thead><tr><th>I want to</th><th>Do this</th></tr></thead><tbody><tr><td>Capture part of the screen</td><td>Choose <strong>Area</strong> and drag</td></tr><tr><td>Capture one window</td><td>Choose <strong>Window</strong> and click it. It may be covered by others.</td></tr><tr><td>Capture a whole screen</td><td>Choose <strong>Full screen</strong> and click that screen</td></tr><tr><td>Capture an open menu or a tooltip</td><td>Open the menu, then press the shortcut. The screen is frozen as it was at that moment.</td></tr><tr><td>Only copy, without a file</td><td><strong>Settings &gt; Screenshots &gt; After a screenshot &gt; Copy</strong></td></tr><tr><td>Only save, without touching the clipboard</td><td><strong>Settings &gt; Screenshots &gt; After a screenshot &gt; Save</strong></td></tr><tr><td>Have the mouse pointer in the picture</td><td><strong>Settings &gt; Screenshots &gt; Mouse pointer in screenshots</strong></td></tr><tr><td>Save them somewhere else</td><td><strong>Settings &gt; Screenshots &gt; Save screenshots in &gt; Change</strong></td></tr><tr><td>Find a screenshot again</td><td>Click <strong>Folder</strong> in the result, or open <code>Pictures\Snipper</code></td></tr></tbody></table></div>
+<h3 id="record">Record<a class="here" href="#record" aria-label="Link to: Record">#</a></h3>
+<div class="table" tabindex="0" role="region" aria-label="Table"><table><thead><tr><th>I want to</th><th>Do this</th></tr></thead><tbody><tr><td>Record until I stop it</td><td>Choose the video camera, then <strong>Until stopped</strong></td></tr><tr><td>Record for a fixed time</td><td>Choose the video camera, then <strong>5 s</strong>, <strong>10 s</strong>, <strong>15 s</strong>, <strong>30 s</strong> or <strong>60 s</strong></td></tr><tr><td>Stop recording</td><td>Press your shortcut again, or click <strong>Stop</strong></td></tr><tr><td>Record without sound</td><td><strong>Settings &gt; Video &gt; Computer sound</strong> off</td></tr><tr><td>Record smoother video</td><td><strong>Settings &gt; Video &gt; Frame rate &gt; 60 fps</strong> or <strong>120 fps</strong></td></tr><tr><td>Get smaller files</td><td><strong>Settings &gt; Video &gt; Codec &gt; H.265</strong>, a lower <strong>Quality</strong>, or a lower <strong>Frame rate</strong></td></tr><tr><td>Hide the mouse pointer</td><td><strong>Settings &gt; Video &gt; Mouse pointer in videos</strong> off</td></tr><tr><td>Record my voice</td><td>Not possible yet. Snipper never uses the microphone.</td></tr><tr><td>Always open ready to record</td><td><strong>Settings &gt; General &gt; Open with &gt; Last used</strong></td></tr></tbody></table></div>
+<h3 id="edit">Edit<a class="here" href="#edit" aria-label="Link to: Edit">#</a></h3>
+<div class="table" tabindex="0" role="region" aria-label="Table"><table><thead><tr><th>I want to</th><th>Do this</th></tr></thead><tbody><tr><td>Draw, point or write on a screenshot</td><td>Click <strong>Edit</strong> in the result</td></tr><tr><td>Hide something private</td><td><strong>Edit</strong>, then the drop (<strong>Blur</strong>), and drag over it. For passwords, crop them away or cover them, see <a href="#blur">Blur</a>.</td></tr><tr><td>Cut the edges off</td><td><strong>Edit</strong>, then <strong>Crop</strong>, drag, and press <kbd>Enter</kbd></td></tr><tr><td>Look at a screenshot at full size</td><td>Click the small picture in the result, then <strong>Inspect</strong></td></tr><tr><td>Shorten a video</td><td><strong>Edit</strong> in the result, then drag the blue ends in the timeline</td></tr><tr><td>Remove a part from the middle</td><td><strong>Split</strong> before it, <strong>Split</strong> after it, click it, <strong>Remove</strong></td></tr><tr><td>Remove the sound from a video</td><td><strong>Edit</strong>, then the loudspeaker</td></tr><tr><td>Make a video faster or slower</td><td><strong>Edit</strong>, then <strong>Speed</strong></td></tr></tbody></table></div>
+<h3 id="look-after-it">Look after it<a class="here" href="#look-after-it" aria-label="Link to: Look after it">#</a></h3>
+<div class="table" tabindex="0" role="region" aria-label="Table"><table><thead><tr><th>I want to</th><th>Do this</th></tr></thead><tbody><tr><td>Update</td><td>Click the notification about a new version, or <strong>Settings &gt; About &gt; Check for updates</strong></td></tr><tr><td>See which version I have</td><td><strong>Settings &gt; About</strong></td></tr><tr><td>Remove Snipper</td><td>Windows Settings, <strong>Apps &gt; Installed apps &gt; Snipper &gt; Uninstall</strong></td></tr><tr><td>Go back to the first settings</td><td>See <a href="#reset-all-settings">Reset all settings</a></td></tr><tr><td>Report a problem or an idea</td><td><a href="https://github.com/Shashwat-Gupta57/Snipper/issues/new">Open an issue on GitHub</a></td></tr></tbody></table></div>
+</section>
+<section class="chapter"><h2 id="taking-screenshots">Taking screenshots<a class="here" href="#taking-screenshots" aria-label="Link to: Taking screenshots">#</a></h2>
+<h3 id="the-toolbar">The toolbar<a class="here" href="#the-toolbar" aria-label="Link to: The toolbar">#</a></h3>
+<figure class="bar-figure" aria-label="Snipper's toolbar"><div class="bar"><span class="ic on"><svg class="i"><use href="#i-photo"/></svg></span><span class="ic"><svg class="i"><use href="#i-video"/></svg></span><b></b><span class="ic on"><svg class="i"><use href="#i-area"/></svg><em>Area</em></span><span class="ic"><svg class="i"><use href="#i-window"/></svg><em>Window</em></span><span class="ic"><svg class="i"><use href="#i-screen"/></svg><em>Full screen</em></span><b></b><span class="ic"><svg class="i"><use href="#i-gear"/></svg></span><span class="ic"><svg class="i"><use href="#i-close"/></svg></span></div></figure><p>From left to right:</p>
+<div class="table" tabindex="0" role="region" aria-label="Table"><table><thead><tr><th>Button</th><th>What it does</th></tr></thead><tbody><tr><td>Camera</td><td>Takes a screenshot</td></tr><tr><td>Video camera</td><td>Records. The choices for the length appear next to the shapes.</td></tr><tr><td><strong>Area</strong></td><td>You drag a box</td></tr><tr><td><strong>Window</strong></td><td>You click a window</td></tr><tr><td><strong>Full screen</strong></td><td>You click a screen</td></tr><tr><td>Gear</td><td>Opens the settings, and comes back here afterwards</td></tr><tr><td>Cross</td><td>Closes Snipper, the same as <kbd>Esc</kbd></td></tr></tbody></table></div>
+<p>At the left and right edge of the screen the toolbar is upright and shows only the icons. Rest the mouse on one to see its name.</p>
+<p>The screen is frozen while the toolbar is open: you choose from a picture of the moment you pressed the shortcut. It closes by itself when another app comes to the front.</p>
+<h3 id="area">Area<a class="here" href="#area" aria-label="Link to: Area">#</a></h3>
+<p>Drag from one corner to the other. The size in pixels is shown while you drag. An area can&#39;t reach from one screen to another; capture a full screen instead.</p>
+<h3 id="window">Window<a class="here" href="#window" aria-label="Link to: Window">#</a></h3>
+<p>Move over the windows and the one under the mouse is highlighted. Click to take it. The picture comes from the window itself, so whatever covers it is not in the picture.</p>
+<h3 id="full-screen">Full screen<a class="here" href="#full-screen" aria-label="Link to: Full screen">#</a></h3>
+<p>Click the screen you want. With several screens, each is captured on its own.</p>
+<h3 id="the-result">The result<a class="here" href="#the-result" aria-label="Link to: The result">#</a></h3>
+<p>After a capture, a small bar shows the picture and what happened to it, for example &quot;Screenshot copied and saved&quot;.</p>
+<div class="table" tabindex="0" role="region" aria-label="Table"><table><thead><tr><th>Button</th><th>What it does</th></tr></thead><tbody><tr><td>The small picture</td><td>Makes it larger. <strong>Inspect</strong> then appears.</td></tr><tr><td><strong>Inspect</strong></td><td>Opens the picture in a full-size viewer</td></tr><tr><td><strong>Edit</strong></td><td>Opens the <a href="#editing-screenshots">editor</a></td></tr><tr><td><strong>Open</strong></td><td>Opens the file in your usual app. Only there when it was saved.</td></tr><tr><td><strong>Folder</strong></td><td>Shows the file in its folder. Only there when it was saved.</td></tr><tr><td><strong>New</strong></td><td>Takes the next capture</td></tr></tbody></table></div>
+<p>It leaves after 8 seconds. It stays while the mouse is on it, while the picture is enlarged, and when it reports an error.</p>
+<h3 id="the-viewer">The viewer<a class="here" href="#the-viewer" aria-label="Link to: The viewer">#</a></h3>
+<p>Turn the mouse wheel to zoom, double-click to switch between the whole picture and its real size, and drag to move around. From there you can <strong>Edit</strong>, <strong>Copy</strong>, <strong>Open</strong> or <strong>Show in folder</strong>.</p>
+<h3 id="where-screenshots-go">Where screenshots go<a class="here" href="#where-screenshots-go" aria-label="Link to: Where screenshots go">#</a></h3>
+<p>By default each one is copied and saved as a PNG file in <code>Pictures\Snipper</code>, named <code>Snip</code> with the date and time. Both can be changed in the <a href="#screenshot-settings">settings</a>.</p>
+<p>If your Pictures folder is synchronised by OneDrive or a similar service, that service uploads what is saved there. Choose another folder to avoid it.</p>
+</section>
+<section class="chapter"><h2 id="recording-the-screen">Recording the screen<a class="here" href="#recording-the-screen" aria-label="Link to: Recording the screen">#</a></h2>
+<h3 id="start">Start<a class="here" href="#start" aria-label="Link to: Start">#</a></h3>
+<ol>
+<li>Open Snipper and click the video camera.</li>
+<li>Choose how long: <strong>Until stopped</strong>, or 5, 10, 15, 30 or 60 seconds.</li>
+<li>Drag an area, click a window or click a screen. Recording starts at once.</li>
+</ol>
+<p>The bar shows &quot;Starting…&quot; for a moment until the first picture is recorded, then the time. The bar itself is not in the video.</p>
+<h3 id="stop">Stop<a class="here" href="#stop" aria-label="Link to: Stop">#</a></h3>
+<p>Press your shortcut again, or click <strong>Stop</strong> in the bar. A recording also ends by itself when its time is up or when the recorded window is closed.</p>
+<p>Always stop before you shut down the PC. A video file is completed only at the end, so a recording that is cut off by a crash or a shutdown is lost. <strong>Exit</strong> and <strong>Quit Snipper</strong> finish it first.</p>
+<h3 id="recording-a-window">Recording a window<a class="here" href="#recording-a-window" aria-label="Link to: Recording a window">#</a></h3>
+<p>Other windows may cover it; they are not in the video. Don&#39;t minimise it: Windows stops drawing it then, and the video shows a still picture. If you resize it, the picture is scaled with black bars.</p>
+<h3 id="sound-in-recordings">Sound in recordings<a class="here" href="#sound-in-recordings" aria-label="Link to: Sound in recordings">#</a></h3>
+<p>With <strong>Computer sound</strong> on, the video has everything the PC plays, including calls and notifications, also when you record a single window. Turn it off for a silent video. The microphone is never recorded.</p>
+<h3 id="which-video-settings-should-i-use">Which video settings should I use?<a class="here" href="#which-video-settings-should-i-use" aria-label="Link to: Which video settings should I use?">#</a></h3>
+<div class="table" tabindex="0" role="region" aria-label="Table"><table><thead><tr><th>For</th><th>Frame rate</th><th>Codec</th><th>Quality</th></tr></thead><tbody><tr><td>Showing someone how something works</td><td>30 fps</td><td>H.264</td><td>Medium</td></tr><tr><td>Most things</td><td>60 fps</td><td>H.264</td><td>High</td></tr><tr><td>Games and animations on a fast screen</td><td>120 fps</td><td>H.264</td><td>High</td></tr><tr><td>Small files, for players that support it</td><td>30 or 60 fps</td><td>H.265</td><td>Medium</td></tr></tbody></table></div>
+<p>H.264 plays almost everywhere. H.265 uses 60% of the data, but some players and websites don&#39;t take it.</p>
+<h3 id="how-large-are-the-files">How large are the files?<a class="here" href="#how-large-are-the-files" aria-label="Link to: How large are the files?">#</a></h3>
+<p>At 1920×1200, 60 fps, H.264 and High the target is 17 Mbit/s, which is up to about 130 MB a minute. Medium is a little over half of that, Low a third. When little moves on the screen, files are much smaller.</p>
+<h3 id="limits">Limits<a class="here" href="#limits" aria-label="Link to: Limits">#</a></h3>
+<ul>
+<li>Video wider or higher than 4096 pixels is scaled down.</li>
+<li>Areas and windows under 160 pixels get black bars.</li>
+<li>Protected video, such as many streaming services, usually appears black.</li>
+</ul>
+</section>
+<section class="chapter"><h2 id="editing-screenshots">Editing screenshots<a class="here" href="#editing-screenshots" aria-label="Link to: Editing screenshots">#</a></h2>
+<p>Click <strong>Edit</strong> in the result of a screenshot, or in the viewer.</p>
+<h3 id="the-tools">The tools<a class="here" href="#the-tools" aria-label="Link to: The tools">#</a></h3>
+<div class="table" tabindex="0" role="region" aria-label="Table"><table><thead><tr><th>Tool</th><th>How to use it</th></tr></thead><tbody><tr><td><strong>Crop</strong></td><td>Drag a new frame, or drag its edges. <strong>Apply crop</strong> or <kbd>Enter</kbd> applies it.</td></tr><tr><td><strong>Draw</strong></td><td>Draw freely</td></tr><tr><td><strong>Highlight</strong></td><td>Like a text marker: wide and see-through</td></tr><tr><td><strong>Arrow</strong></td><td>Drag from where it starts to what it points at</td></tr><tr><td><strong>Box</strong></td><td>Drag a frame around something</td></tr><tr><td><strong>Text</strong></td><td>Click, type, and press <kbd>Enter</kbd></td></tr><tr><td><strong>Blur</strong></td><td>Drag over what should not be readable</td></tr></tbody></table></div>
+<p>For all of them except Crop and Blur you choose one of six colours (red, yellow, green, blue, white, black) and one of three sizes (thin, medium, thick). The size also sets how large text is.</p>
+<h3 id="zoom-while-editing">Zoom while editing<a class="here" href="#zoom-while-editing" aria-label="Link to: Zoom while editing">#</a></h3>
+<p>Turn the mouse wheel, or press <kbd>+</kbd>, <kbd>−</kbd> and <kbd>0</kbd> for the whole picture. Dragging draws, so use the wheel at another place to move.</p>
+<h3 id="undo">Undo<a class="here" href="#undo" aria-label="Link to: Undo">#</a></h3>
+<p><kbd>Ctrl</kbd>+<kbd>Z</kbd> takes back the last step, <kbd>Ctrl</kbd>+<kbd>Y</kbd> brings it back. There are buttons for both at the top.</p>
+<h3 id="save-it">Save it<a class="here" href="#save-it" aria-label="Link to: Save it">#</a></h3>
+<p><strong>Done</strong> or <kbd>Ctrl</kbd>+<kbd>S</kbd> does what you chose under <strong>After a screenshot</strong>: copy, save, or both. The edited picture is a new file. The original stays where it is, including everything you blurred or cropped away, so delete it if nobody should have it.</p>
+<p><strong>Cancel</strong> or <kbd>Esc</kbd> leaves without saving. If you have changed something, the button turns into <strong>Discard edits</strong> and has to be pressed once more.</p>
+<h3 id="blur">Blur<a class="here" href="#blur" aria-label="Link to: Blur">#</a></h3>
+<p>Blur replaces small squares by their average colour. That makes text unreadable, and the details are not in the new file. It is not proof against someone who tries to calculate the text back. For passwords, bank details and similar, crop them away or draw over them with a thick pen.</p>
+</section>
+<section class="chapter"><h2 id="editing-recordings">Editing recordings<a class="here" href="#editing-recordings" aria-label="Link to: Editing recordings">#</a></h2>
+<p>Click <strong>Edit</strong> in the result of a recording. Only a recording that was just made can be edited; there is no way yet to open an older video.</p>
+<h3 id="the-timeline">The timeline<a class="here" href="#the-timeline" aria-label="Link to: The timeline">#</a></h3>
+<p>The strip at the bottom shows the pictures of the video, and below them the sound as a waveform. Click it to go to a moment. The blue frame marks the part you are working on.</p>
+<h3 id="shorten-it">Shorten it<a class="here" href="#shorten-it" aria-label="Link to: Shorten it">#</a></h3>
+<p>Drag the blue handle at the start or the end.</p>
+<h3 id="remove-a-part-from-the-middle">Remove a part from the middle<a class="here" href="#remove-a-part-from-the-middle" aria-label="Link to: Remove a part from the middle">#</a></h3>
+<ol>
+<li>Go to where the part begins and click <strong>Split</strong>, or press <kbd>S</kbd>.</li>
+<li>Go to where it ends and split again.</li>
+<li>Click the part and choose <strong>Remove</strong>, or press <kbd>Delete</kbd>.</li>
+</ol>
+<p>A removed part stays visible, darkened. Click it and choose <strong>Restore</strong> to have it back.</p>
+<h3 id="be-exact">Be exact<a class="here" href="#be-exact" aria-label="Link to: Be exact">#</a></h3>
+<p>The arrow keys move by one picture, with <kbd>Shift</kbd> by one second. In a long video the mouse alone is coarse: in a 10-minute video one pixel is more than half a second.</p>
+<h3 id="sound-and-speed">Sound and speed<a class="here" href="#sound-and-speed" aria-label="Link to: Sound and speed">#</a></h3>
+<p>The loudspeaker, or <kbd>M</kbd>, removes the sound. <strong>Speed</strong> plays the whole video at 0.5×, 1×, 1.5×, 2× or 4×, and voices keep their normal pitch.</p>
+<h3 id="export">Export<a class="here" href="#export" aria-label="Link to: Export">#</a></h3>
+<p><strong>Export</strong> or <kbd>Ctrl</kbd>+<kbd>S</kbd> makes a new video with the codec and quality from the settings, and then does what you chose under <strong>After recording</strong>. The original stays, with everything you removed.</p>
+<p>In tests, ten seconds of video took between two and five seconds to export; the very first export took 15. A video is encoded again each time, so keep <strong>Quality</strong> on High if you want to export more than once. In the preview there can be a short hitch where a part was removed. The exported video doesn&#39;t have it.</p>
+</section>
+<section class="chapter"><h2 id="every-setting">Every setting<a class="here" href="#every-setting" aria-label="Link to: Every setting">#</a></h2>
+<p>Open Snipper and click the gear, or right-click its icon in the notification area and choose <strong>Settings</strong>. Changes count at once; there is no Save button. <kbd>Esc</kbd> or a click outside closes the window.</p>
+<h3 id="appearance">Appearance<a class="here" href="#appearance" aria-label="Link to: Appearance">#</a></h3>
+<h4 id="position">Position<a class="here" href="#position" aria-label="Link to: Position">#</a></h4>
+<p>The edge of the screen Snipper appears from: <strong>Top</strong>, <strong>Bottom</strong>, <strong>Left</strong> or <strong>Right</strong>. At first: Top.</p>
+<h3 id="video-settings">Video settings<a class="here" href="#video-settings" aria-label="Link to: Video settings">#</a></h3>
+<h4 id="frame-rate">Frame rate<a class="here" href="#frame-rate" aria-label="Link to: Frame rate">#</a></h4>
+<p>How many pictures a second are recorded: <strong>30</strong>, <strong>60</strong> or <strong>120 fps</strong>. More is smoother and makes larger files. At first: 60 fps.</p>
+<h4 id="codec">Codec<a class="here" href="#codec" aria-label="Link to: Codec">#</a></h4>
+<p><strong>H.264</strong> plays almost everywhere. <strong>H.265</strong> makes smaller files, but some players and sites don&#39;t support it. At first: H.264.</p>
+<h4 id="quality">Quality<a class="here" href="#quality" aria-label="Link to: Quality">#</a></h4>
+<p><strong>Low</strong>, <strong>Medium</strong> or <strong>High</strong>. Higher is sharper when much moves, and larger. At first: High.</p>
+<h4 id="computer-sound">Computer sound<a class="here" href="#computer-sound" aria-label="Link to: Computer sound">#</a></h4>
+<p>Records what the PC plays. At first: on.</p>
+<h4 id="mouse-pointer-in-videos">Mouse pointer in videos<a class="here" href="#mouse-pointer-in-videos" aria-label="Link to: Mouse pointer in videos">#</a></h4>
+<p>Shows the pointer in recordings. At first: on.</p>
+<h4 id="after-recording">After recording<a class="here" href="#after-recording" aria-label="Link to: After recording">#</a></h4>
+<p><strong>Save</strong> makes a file. <strong>Copy</strong> puts the video on the clipboard, so you can paste it into a chat or folder; that copy is deleted after a day. <strong>Copy and save</strong> does both. At first: Save.</p>
+<h4 id="save-videos-in">Save videos in<a class="here" href="#save-videos-in" aria-label="Link to: Save videos in">#</a></h4>
+<p>The folder for recordings. <strong>Change</strong> chooses another. At first: <code>Videos\Snipper</code>.</p>
+<h3 id="screenshot-settings">Screenshot settings<a class="here" href="#screenshot-settings" aria-label="Link to: Screenshot settings">#</a></h3>
+<h4 id="mouse-pointer-in-screenshots">Mouse pointer in screenshots<a class="here" href="#mouse-pointer-in-screenshots" aria-label="Link to: Mouse pointer in screenshots">#</a></h4>
+<p>Shows the pointer in pictures. Snipper opens a little slower after a pause when this is on. At first: off.</p>
+<h4 id="after-a-screenshot">After a screenshot<a class="here" href="#after-a-screenshot" aria-label="Link to: After a screenshot">#</a></h4>
+<p><strong>Save</strong>, <strong>Copy</strong>, or <strong>Copy and save</strong>. At first: Copy and save.</p>
+<h4 id="save-screenshots-in">Save screenshots in<a class="here" href="#save-screenshots-in" aria-label="Link to: Save screenshots in">#</a></h4>
+<p>The folder for pictures. <strong>Change</strong> chooses another. At first: <code>Pictures\Snipper</code>.</p>
+<h3 id="general">General<a class="here" href="#general" aria-label="Link to: General">#</a></h3>
+<h4 id="open-with">Open with<a class="here" href="#open-with" aria-label="Link to: Open with">#</a></h4>
+<p><strong>Screenshot</strong> always begins with screenshots. <strong>Last used</strong> continues with video if you recorded last. At first: Screenshot.</p>
+<h4 id="start-with-windows">Start with Windows<a class="here" href="#start-with-windows" aria-label="Link to: Start with Windows">#</a></h4>
+<p>Starts Snipper in the notification area when you sign in, without showing anything. At first: on, unless you unticked it when installing.</p>
+<h4 id="shortcut">Shortcut<a class="here" href="#shortcut" aria-label="Link to: Shortcut">#</a></h4>
+<p><strong>Change</strong> lets you choose <strong>F6</strong>, <strong>Alt+Shift+S</strong> or <strong>Custom</strong>. For a custom one, press the keys you want. It needs Ctrl, Alt or Win, unless it is a function key; otherwise that key would stop typing everywhere.</p>
+<p>Snipper checks whether the combination is already in use and tells you by what. If it is, tick <strong>Give Snipper priority</strong> to take it over, or choose another.</p>
+<p>F6 has to be pressed once, because some laptops turn it into another shortcut before Windows sees it.</p>
+<h4 id="give-snipper-priority">Give Snipper priority<a class="here" href="#give-snipper-priority" aria-label="Link to: Give Snipper priority">#</a></h4>
+<p>Appears only when the shortcut belongs to something else, for example Windows&#39; Snipping Tool. Snipper then answers it first. For this it uses a keyboard hook, which sees every key press on the PC; each one is only compared with your shortcut, and never stored or sent. It doesn&#39;t work while an app that runs as administrator is in front.</p>
+<h3 id="about">About<a class="here" href="#about" aria-label="Link to: About">#</a></h3>
+<p>Shows the version and the licence. <strong>Check for updates</strong> looks for a new version, and turns into <strong>Update to</strong> with its number when there is one. <strong>Quit Snipper</strong> ends it.</p>
+<h3 id="where-the-settings-are-kept">Where the settings are kept<a class="here" href="#where-the-settings-are-kept" aria-label="Link to: Where the settings are kept">#</a></h3>
+<p>In <code>%APPDATA%\Snipper\settings.json</code>, and the shortcut in <code>shortcut.txt</code> beside it. Paste <code>%APPDATA%\Snipper</code> into the address bar of File Explorer to get there.</p>
+<h3 id="reset-all-settings">Reset all settings<a class="here" href="#reset-all-settings" aria-label="Link to: Reset all settings">#</a></h3>
+<ol>
+<li>Quit Snipper.</li>
+<li>Delete the folder <code>%APPDATA%\Snipper</code>.</li>
+<li>Open Snipper again. It asks for a shortcut, and everything else is as in the beginning. Your captures are not touched.</li>
+</ol>
+</section>
+<section class="chapter"><h2 id="keyboard-shortcuts">Keyboard shortcuts<a class="here" href="#keyboard-shortcuts" aria-label="Link to: Keyboard shortcuts">#</a></h2>
+<h3 id="everywhere">Everywhere<a class="here" href="#everywhere" aria-label="Link to: Everywhere">#</a></h3>
+<div class="table" tabindex="0" role="region" aria-label="Table"><table><thead><tr><th>Keys</th><th>What they do</th></tr></thead><tbody><tr><td>Your shortcut (F6, Alt+Shift+S or your own)</td><td>Opens Snipper. While recording, stops the recording.</td></tr><tr><td><kbd>Esc</kbd></td><td>Closes the capture screen, the settings or the viewer</td></tr></tbody></table></div>
+<h3 id="in-the-screenshot-editor-and-viewer">In the screenshot editor and viewer<a class="here" href="#in-the-screenshot-editor-and-viewer" aria-label="Link to: In the screenshot editor and viewer">#</a></h3>
+<div class="table" tabindex="0" role="region" aria-label="Table"><table><thead><tr><th>Keys</th><th>What they do</th></tr></thead><tbody><tr><td>Mouse wheel, <kbd>+</kbd>, <kbd>−</kbd></td><td>Zoom</td></tr><tr><td><kbd>0</kbd></td><td>Show the whole picture</td></tr><tr><td><kbd>Ctrl</kbd>+<kbd>C</kbd></td><td>Copy the picture as it is now</td></tr><tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>Undo</td></tr><tr><td><kbd>Ctrl</kbd>+<kbd>Y</kbd> or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd></td><td>Redo</td></tr><tr><td><kbd>Enter</kbd></td><td>Finish text, or apply the crop</td></tr><tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Done</td></tr><tr><td><kbd>Esc</kbd></td><td>Drop what you are drawing, typing or cropping; otherwise cancel</td></tr></tbody></table></div>
+<h3 id="in-the-video-editor">In the video editor<a class="here" href="#in-the-video-editor" aria-label="Link to: In the video editor">#</a></h3>
+<div class="table" tabindex="0" role="region" aria-label="Table"><table><thead><tr><th>Keys</th><th>What they do</th></tr></thead><tbody><tr><td><kbd>Space</kbd></td><td>Play or pause</td></tr><tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>One picture back or on</td></tr><tr><td><kbd>Shift</kbd>+<kbd>←</kbd> <kbd>→</kbd></td><td>One second back or on</td></tr><tr><td><kbd>Home</kbd>, <kbd>End</kbd></td><td>To the start or the end</td></tr><tr><td><kbd>S</kbd></td><td>Split here</td></tr><tr><td><kbd>Delete</kbd> or <kbd>Backspace</kbd></td><td>Remove or restore the part</td></tr><tr><td><kbd>M</kbd></td><td>Remove the sound, or bring it back</td></tr><tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd>, <kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>Undo, redo</td></tr><tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Export</td></tr><tr><td><kbd>Esc</kbd></td><td>Stop exporting, or cancel</td></tr></tbody></table></div>
+</section>
+<section class="chapter"><h2 id="when-something-doesnt-work">When something doesn&#39;t work<a class="here" href="#when-something-doesnt-work" aria-label="Link to: When something doesn&#39;t work">#</a></h2>
+<h3 id="the-shortcut-does-nothing">The shortcut does nothing<a class="here" href="#the-shortcut-does-nothing" aria-label="Link to: The shortcut does nothing">#</a></h3>
+<ul>
+<li>Look for Snipper&#39;s icon in the notification area, also behind the small arrow. If it isn&#39;t there, open Snipper from the Start menu.</li>
+<li>If an app that runs as administrator is in front, a shortcut taken over with priority doesn&#39;t reach Snipper. Click the icon instead.</li>
+<li>Another app may have taken the combination. Choose another under <strong>Settings &gt; General &gt; Shortcut</strong>.</li>
+</ul>
+<h3 id="f6-opens-windows-snipping-tool">F6 opens Windows&#39; Snipping Tool<a class="here" href="#f6-opens-windows-snipping-tool" aria-label="Link to: F6 opens Windows&#39; Snipping Tool">#</a></h3>
+<p>Some laptops turn F6 into Win+Shift+S. Choose F6 in Snipper, press it once, and tick <strong>Give Snipper priority</strong>. If Snipper says that F6 opened Snipping Tool without sending a key, it can&#39;t take it over: use <kbd>Fn</kbd>+<kbd>F6</kbd> or another shortcut.</p>
+<h3 id="the-video-has-no-sound">The video has no sound<a class="here" href="#the-video-has-no-sound" aria-label="Link to: The video has no sound">#</a></h3>
+<p>Check <strong>Settings &gt; Video &gt; Computer sound</strong>, and that the PC really played something. Your own voice is never recorded, because Snipper doesn&#39;t use the microphone. If sound failed, the result bar says so.</p>
+<h3 id="the-video-shows-a-still-picture">The video shows a still picture<a class="here" href="#the-video-shows-a-still-picture" aria-label="Link to: The video shows a still picture">#</a></h3>
+<p>The recorded window was probably minimised. Leave it open. It may be covered by others.</p>
+<h3 id="the-video-is-black">The video is black<a class="here" href="#the-video-is-black" aria-label="Link to: The video is black">#</a></h3>
+<p>Protected video, such as many streaming services, can&#39;t be captured.</p>
+<h3 id="the-video-doesnt-play-somewhere">The video doesn&#39;t play somewhere<a class="here" href="#the-video-doesnt-play-somewhere" aria-label="Link to: The video doesn&#39;t play somewhere">#</a></h3>
+<p>It was probably recorded in H.265. Choose <strong>Settings &gt; Video &gt; Codec &gt; H.264</strong> for the next one.</p>
+<h3 id="editing-an-h-265-recording-fails">Editing an H.265 recording fails<a class="here" href="#editing-an-h-265-recording-fails" aria-label="Link to: Editing an H.265 recording fails">#</a></h3>
+<p>Your PC may lack Windows&#39; decoder for it. Record in H.264, or install <em>HEVC Video Extensions</em> from the Microsoft Store.</p>
+<h3 id="my-recording-is-gone">My recording is gone<a class="here" href="#my-recording-is-gone" aria-label="Link to: My recording is gone">#</a></h3>
+<p>A recording is lost if the PC shuts down or Snipper is ended by force while it is running. Otherwise look in <code>Videos\Snipper</code>. With <strong>After recording</strong> set to <strong>Copy</strong>, it is in <code>%TEMP%\Snipper</code> and deleted after a day.</p>
+<h3 id="snipper-doesnt-show-up-in-my-recording">Snipper doesn&#39;t show up in my recording<a class="here" href="#snipper-doesnt-show-up-in-my-recording" aria-label="Link to: Snipper doesn&#39;t show up in my recording">#</a></h3>
+<p>That is intended. It hides its bar, results and editors from captures.</p>
+<h3 id="it-cant-check-for-updates">It can&#39;t check for updates<a class="here" href="#it-cant-check-for-updates" aria-label="Link to: It can&#39;t check for updates">#</a></h3>
+<p>Snipper asks GitHub. A firewall or a missing connection stops that; everything else keeps working. You can always download the <a href="https://github.com/Shashwat-Gupta57/Snipper/releases/latest">newest version</a> and open it.</p>
+<h3 id="an-update-went-wrong">An update went wrong<a class="here" href="#an-update-went-wrong" aria-label="Link to: An update went wrong">#</a></h3>
+<p>Snipper puts the old version back by itself. If the power failed at the wrong moment, go to <code>%LOCALAPPDATA%\Programs\Snipper</code> and rename <code>Snipper.exe.old</code> to <code>Snipper.exe</code>, or download Snipper again and open it.</p>
+<h3 id="it-is-still-not-solved">It is still not solved<a class="here" href="#it-is-still-not-solved" aria-label="Link to: It is still not solved">#</a></h3>
+<p>Look at the <a href="https://github.com/Shashwat-Gupta57/Snipper/blob/main/docs/ISSUES.md">list of known problems</a>. If yours isn&#39;t there, <a href="https://github.com/Shashwat-Gupta57/Snipper/issues/new">open an issue</a> with your version (<strong>Settings &gt; About</strong>), what you did, and what happened. Issues are public, so don&#39;t add screenshots with private things.</p>
+</section>
+<section class="chapter"><h2 id="updating-and-removing">Updating and removing<a class="here" href="#updating-and-removing" aria-label="Link to: Updating and removing">#</a></h2>
+<h3 id="update">Update<a class="here" href="#update" aria-label="Link to: Update">#</a></h3>
+<p>Snipper looks for a new version when it starts and every 12 hours. When there is one, a notification appears, and one click on it updates. You can also use <strong>Settings &gt; About</strong> or right-click the icon.</p>
+<p>It waits for a recording to finish, downloads the file, compares its checksum with the one GitHub lists, replaces itself and starts again. Settings, shortcut and captures stay.</p>
+<h3 id="uninstall">Uninstall<a class="here" href="#uninstall" aria-label="Link to: Uninstall">#</a></h3>
+<p>Open Windows Settings, <strong>Apps &gt; Installed apps</strong>, find Snipper and choose <strong>Uninstall</strong>.</p>
+<div class="table" tabindex="0" role="region" aria-label="Table"><table><thead><tr><th>Removed</th><th>Kept</th></tr></thead><tbody><tr><td>The program and its folder</td><td>Your screenshots and recordings</td></tr><tr><td>Start menu and desktop shortcuts</td><td>Your settings, in <code>%APPDATA%\Snipper</code></td></tr><tr><td>Start with Windows</td><td>Videos that were only copied, in <code>%TEMP%\Snipper</code></td></tr><tr><td>Downloaded updates and temporary libraries</td><td></td></tr></tbody></table></div>
+<p>To remove the settings as well, delete <code>%APPDATA%\Snipper</code>.</p>
+<h3 id="go-back-to-an-older-version">Go back to an older version<a class="here" href="#go-back-to-an-older-version" aria-label="Link to: Go back to an older version">#</a></h3>
+<p>Uninstall Snipper, then download the version you want from the <a href="https://github.com/Shashwat-Gupta57/Snipper/releases">releases</a>. It will offer the newer one again.</p>
+<h3 id="where-snipper-keeps-things">Where Snipper keeps things<a class="here" href="#where-snipper-keeps-things" aria-label="Link to: Where Snipper keeps things">#</a></h3>
+<div class="table" tabindex="0" role="region" aria-label="Table"><table><thead><tr><th>What</th><th>Where</th></tr></thead><tbody><tr><td>Screenshots</td><td><code>Pictures\Snipper</code></td></tr><tr><td>Recordings and edited videos</td><td><code>Videos\Snipper</code></td></tr><tr><td>The program</td><td><code>%LOCALAPPDATA%\Programs\Snipper</code></td></tr><tr><td>Settings and shortcut</td><td><code>%APPDATA%\Snipper</code></td></tr><tr><td>Videos that were only copied</td><td><code>%TEMP%\Snipper</code>, deleted after a day</td></tr></tbody></table></div>
+<h3 id="install-it-from-a-script-or-another-program">Install it from a script or another program<a class="here" href="#install-it-from-a-script-or-another-program" aria-label="Link to: Install it from a script or another program">#</a></h3>
+<p>From version 2.5.0 on, Snipper can install without showing anything:</p>
+<pre><code>Snipper.exe --quiet-install [--desktop] [--autostart]
+</code></pre>
+<p><code>--desktop</code> adds a desktop shortcut, <code>--autostart</code> turns on Start with Windows. Both count only for a first installation; an update keeps what is there. Run it as the normal user, not as administrator, and keep the file name.</p>
+<div class="table" tabindex="0" role="region" aria-label="Table"><table><thead><tr><th>Exit code</th><th>Meaning</th></tr></thead><tbody><tr><td>0</td><td>Installed, updated, or the same or a newer version was already there</td></tr><tr><td>1</td><td>Failed. The reason is on standard error.</td></tr><tr><td>2</td><td>A running Snipper didn&#39;t close in time, so nothing was replaced</td></tr></tbody></table></div>
+<p>It can take a bit over a minute if a running Snipper has to finish something, so don&#39;t end it early. To uninstall without questions, run <code>unins.exe /quiet</code> in the program folder. More in <a href="https://github.com/Shashwat-Gupta57/Snipper/blob/main/docs/INSTALLING.md">Installing</a>.</p>
+</section>
+<section class="chapter"><h2 id="privacy">Privacy<a class="here" href="#privacy" aria-label="Link to: Privacy">#</a></h2>
+<p>No account, no analytics, no telemetry, no log files and no crash reports. Your captures are written only to your PC.</p>
+<h3 id="what-snipper-sees">What Snipper sees<a class="here" href="#what-snipper-sees" aria-label="Link to: What Snipper sees">#</a></h3>
+<div class="table" tabindex="0" role="region" aria-label="Table"><table><thead><tr><th>What</th><th>When</th><th>Where it goes</th></tr></thead><tbody><tr><td>A still picture of every screen</td><td>When you open it, so you can choose from it</td><td>Memory only. The part you choose is kept, the rest is dropped.</td></tr><tr><td>Titles and places of windows</td><td>When you open it, so you can click one</td><td>Memory only</td></tr><tr><td>Video of the screen</td><td>Only while you record</td><td>The video file</td></tr><tr><td>What the PC plays</td><td>Only while you record with <strong>Computer sound</strong> on</td><td>The video file</td></tr><tr><td>Microphone and camera</td><td>Never</td><td></td></tr></tbody></table></div>
+<h3 id="your-keyboard">Your keyboard<a class="here" href="#your-keyboard" aria-label="Link to: Your keyboard">#</a></h3>
+<p>Normally Windows tells Snipper only that its own shortcut was pressed. With <strong>Give Snipper priority</strong> it uses a hook that sees every key press, compares it with the shortcut and passes it on. Nothing is stored or sent. The same happens while the window for choosing a shortcut is open.</p>
+<h3 id="what-goes-over-the-internet">What goes over the internet<a class="here" href="#what-goes-over-the-internet" aria-label="Link to: What goes over the internet">#</a></h3>
+<p>Snipper contacts one server, GitHub: at the start and every 12 hours to ask for the newest version, and to download it when you say so. GitHub sees your IP address and the word &quot;Snipper&quot;. There is no setting to turn the check off yet; a firewall can block it and Snipper still works.</p>
+<h3 id="the-clipboard">The clipboard<a class="here" href="#the-clipboard" aria-label="Link to: The clipboard">#</a></h3>
+<p>Snipper writes captures to it when a setting or button says so. It never reads it.</p>
+<h3 id="what-this-website-does">What this website does<a class="here" href="#what-this-website-does" aria-label="Link to: What this website does">#</a></h3>
+<p>It sets no cookies, stores nothing in your browser and has no analytics. It is hosted by GitHub Pages and reached through Cloudflare, so Cloudflare sees your IP address, and GitHub may. The snip you can take on the first page is made in your browser and never sent. What you type into the search of these docs stays in your browser too.</p>
+<h3 id="check-it-yourself">Check it yourself<a class="here" href="#check-it-yourself" aria-label="Link to: Check it yourself">#</a></h3>
+<p>The <a href="https://github.com/Shashwat-Gupta57/Snipper">code is open</a>, and <a href="https://github.com/Shashwat-Gupta57/Snipper/blob/main/docs/PRIVACY-AND-DATA.md">Privacy and data</a> lists every file, registry value and network request.</p>
+</section>
+<section class="chapter"><h2 id="how-it-works">How it works<a class="here" href="#how-it-works" aria-label="Link to: How it works">#</a></h2>
+<p>For the curious and for developers. The full version is <a href="https://github.com/Shashwat-Gupta57/Snipper/blob/main/docs/ARCHITECTURE.md">Architecture</a> in the repository.</p>
+<h3 id="what-it-is-built-with">What it is built with<a class="here" href="#what-it-is-built-with" aria-label="Link to: What it is built with">#</a></h3>
+<div class="table" tabindex="0" role="region" aria-label="Table"><table><thead><tr><th>Part</th><th>Technology</th></tr></thead><tbody><tr><td>Language and platform</td><td>C# on .NET 10</td></tr><tr><td>Interface</td><td>WPF, with its own controls and animations</td></tr><tr><td>Capturing the screen</td><td>Windows.Graphics.Capture, and GDI for the frozen picture</td></tr><tr><td>Working on video</td><td>Direct3D 11 video processor, through Vortice.Direct3D11</td></tr><tr><td>Encoding</td><td>Windows&#39; own MediaTranscoder, with the graphics card&#39;s encoder</td></tr><tr><td>Sound</td><td>WASAPI loopback, through NAudio.Wasapi</td></tr><tr><td>Uninstaller</td><td>A small .NET Framework program carried inside the exe</td></tr></tbody></table></div>
+<p>There is no Electron, no browser and no FFmpeg inside. Everything is one exe.</p>
+<h3 id="the-four-projects">The four projects<a class="here" href="#the-four-projects" aria-label="Link to: The four projects">#</a></h3>
+<ul>
+<li><strong>Snipper.Core</strong> captures and records. It has no interface and can be used from other code.</li>
+<li><strong>Snipper.App</strong> is the program you see.</li>
+<li><strong>Snipper.Unins</strong> is the uninstaller.</li>
+<li><strong>Snipper.Tests</strong> records real windows and checks the files.</li>
+</ul>
+<h3 id="from-the-screen-to-the-file">From the screen to the file<a class="here" href="#from-the-screen-to-the-file" aria-label="Link to: From the screen to the file">#</a></h3>
+<ol>
+<li>Windows hands over a picture on the graphics card whenever something changes.</li>
+<li>A precise timer takes the newest one 30, 60 or 120 times a second. If the PC falls behind, pictures are skipped and the others keep their correct times.</li>
+<li>The graphics card crops, scales and converts the colours in one step.</li>
+<li>Its encoder turns that into H.264 or H.265.</li>
+<li>Sound is placed on the same clock and stored as AAC. Together they become an MP4 file.</li>
+</ol>
+<p>The pictures never leave the graphics card on the way to the encoder. That is why recording takes little work from the processor.</p>
+<h3 id="the-island">The island<a class="here" href="#the-island" aria-label="Link to: The island">#</a></h3>
+<p>The black bar comes in over its edge as a small capsule and springs open. Every movement is a damped spring with a duration and a bounce. Nothing waits for an animation, so you can click from the first moment, and all of them are off when Windows&#39; animation effects are off.</p>
+<h3 id="measured">Measured<a class="here" href="#measured" aria-label="Link to: Measured">#</a></h3>
+<p>All numbers are from one laptop with a 1920×1200 screen; other PCs differ.</p>
+<div class="table" tabindex="0" role="region" aria-label="Table"><table><thead><tr><th>What</th><th>Result</th></tr></thead><tbody><tr><td>Shortcut to the capture screen</td><td>150 ms the first time, then 47–112 ms</td></tr><tr><td>Memory at rest</td><td>25 MB after starting, 44 MB after use</td></tr><tr><td>20 seconds at 60 fps</td><td>1200 pictures, 0 to 2 dropped</td></tr><tr><td>Processor while recording</td><td>20–25% of one core, with the test animation</td></tr></tbody></table></div>
+<p>Every test and its result, failures included, is in <a href="https://github.com/Shashwat-Gupta57/Snipper/blob/main/docs/TESTING.md">Testing</a>.</p>
+<h3 id="why-is-the-file-so-large">Why is the file so large?<a class="here" href="#why-is-the-file-so-large" aria-label="Link to: Why is the file so large?">#</a></h3>
+<p>It is about 190 MB because it carries .NET with it, so you don&#39;t have to install anything, and because it isn&#39;t compressed. A compressed file would have to be unpacked into memory, about 80 MB more all the time.</p>
+<h3 id="build-it-yourself">Build it yourself<a class="here" href="#build-it-yourself" aria-label="Link to: Build it yourself">#</a></h3>
+<p>You need Git and the <a href="https://dotnet.microsoft.com/download">.NET 10 SDK</a>.</p>
+<pre><code>git clone https://github.com/Shashwat-Gupta57/Snipper
+cd Snipper
+dotnet publish Snipper.App -c Release -o dist
+</code></pre>
+<p>This makes <code>dist\Snipper.exe</code>.</p>
+<h3 id="take-part">Take part<a class="here" href="#take-part" aria-label="Link to: Take part">#</a></h3>
+<p>Snipper is under the <a href="https://github.com/Shashwat-Gupta57/Snipper/blob/main/LICENSE">GPL-3.0</a>: you may use, study, share and change it, and a changed version that you share stays under the same licence. Ideas and problems go to <a href="https://github.com/Shashwat-Gupta57/Snipper/issues">issues</a>, changes to pull requests. The <a href="https://github.com/Shashwat-Gupta57/Snipper/blob/main/docs/ARCHITECTURE.md#code-index">code index</a> says what is in each file.</p>
+</section>
+<section class="chapter"><h2 id="this-website">This website<a class="here" href="#this-website" aria-label="Link to: This website">#</a></h2>
+<p>How the site itself is designed and built, for anyone who wants to know or do something similar.</p>
+<h3 id="the-idea">The idea<a class="here" href="#the-idea" aria-label="Link to: The idea">#</a></h3>
+<p>The site is the product. Its navigation is Snipper&#39;s island, you can take a real snip of the first page, and the video editor there works. Everything around that stays quiet and white.</p>
+<h3 id="colours">Colours<a class="here" href="#colours" aria-label="Link to: Colours">#</a></h3>
+<div class="table" tabindex="0" role="region" aria-label="Table"><table><thead><tr><th>Name</th><th>Value</th><th>Used for</th></tr></thead><tbody><tr><td>Paper</td><td><code>#FBFCFE</code></td><td>Background</td></tr><tr><td>Ink</td><td><code>#0B1220</code></td><td>Text and main buttons</td></tr><tr><td>Slate</td><td><code>#52606F</code></td><td>Secondary text</td></tr><tr><td>Island</td><td><code>#0B0B0C</code></td><td>The island, editors and the privacy section. The app&#39;s own black.</td></tr><tr><td>Sky</td><td><code>#4CC2FF</code></td><td>Still pictures, crop corners, choices. The app&#39;s accent.</td></tr><tr><td>Deep blue</td><td><code>#0A5FC4</code></td><td>Buttons under the mouse, links</td></tr><tr><td>Coral</td><td><code>#FF5A52</code></td><td>Recording. The dot in the app&#39;s icon.</td></tr></tbody></table></div>
+<p>Blue stands for pictures and coral for recording. The lines in the background change from one to the other as you scroll into the recording section.</p>
+<h3 id="type">Type<a class="here" href="#type" aria-label="Link to: Type">#</a></h3>
+<p>One family, <a href="https://github.com/github/mona-sans">Mona Sans</a>, a variable font by GitHub under the SIL Open Font License. Headings use its widest cut, 125%, at weight 620, and widen from 75% when they come into view, the way the island opens. The font is part of the site and not loaded from anywhere else.</p>
+<h3 id="motion">Motion<a class="here" href="#motion" aria-label="Link to: Motion">#</a></h3>
+<ul>
+<li>Buttons and the island use the same spring formula and values as the app: 0.42 seconds with a bounce of 0.28 to open, 0.36 with 0.14 to glide.</li>
+<li>Crop corners, taken from the icon, spring out around a button under the mouse.</li>
+<li>The lines in the background are two ribbons drawn on a canvas. They move aside from the pointer in proportion to their distance, so that they never cross or kink.</li>
+<li>With reduced motion turned on in your system, nothing moves by itself.</li>
+</ul>
+<h3 id="layout">Layout<a class="here" href="#layout" aria-label="Link to: Layout">#</a></h3>
+<p>Headings and text are aligned to the left with a lot of space around them; only the download at the end is centred, inside the corners of the icon. The page tells one story: capture, record, edit, privacy, download.</p>
+<h3 id="what-it-is-made-of">What it is made of<a class="here" href="#what-it-is-made-of" aria-label="Link to: What it is made of">#</a></h3>
+<p>Plain HTML, CSS and JavaScript without a framework, bundled by Vite. No pictures are loaded: landscapes, video and lines are drawn in the browser. These docs are Markdown files, and the build turns them into this page and into <a href="https://snip.talken.in/llms-full.txt">llms-full.txt</a> for AI assistants. It is hosted on GitHub Pages. The code is on the <a href="https://github.com/Shashwat-Gupta57/Snipper/tree/web/web">branch web</a>.</p>
+</section>
+<section class="chapter"><h2 id="questions-and-answers">Questions and answers<a class="here" href="#questions-and-answers" aria-label="Link to: Questions and answers">#</a></h2>
+<h4 id="is-snipper-free">Is Snipper free?<a class="here" href="#is-snipper-free" aria-label="Link to: Is Snipper free?">#</a></h4>
+<p>Yes. No price, no trial, no account, no ads and no watermark.</p>
+<h4 id="is-it-safe">Is it safe?<a class="here" href="#is-it-safe" aria-label="Link to: Is it safe?">#</a></h4>
+<p>The code is open for anyone to check, it needs no administrator rights, and your captures stay on your PC. Windows may warn because the file has no paid signature. Download it only from its <a href="https://github.com/Shashwat-Gupta57/Snipper/releases">GitHub releases</a> or this site.</p>
+<h4 id="does-it-work-on-windows-10-a-mac-or-a-phone">Does it work on Windows 10, a Mac or a phone?<a class="here" href="#does-it-work-on-windows-10-a-mac-or-a-phone" aria-label="Link to: Does it work on Windows 10, a Mac or a phone?">#</a></h4>
+<p>No, only on 64-bit Windows 11.</p>
+<h4 id="how-is-it-different-from-windows-snipping-tool">How is it different from Windows&#39; Snipping Tool?<a class="here" href="#how-is-it-different-from-windows-snipping-tool" aria-label="Link to: How is it different from Windows&#39; Snipping Tool?">#</a></h4>
+<p>It records at up to 120 fps, takes windows that are covered by others, works with a shortcut of your choice, and lets you cut the middle out of a recording. Everything about it can be read in its code.</p>
+<h4 id="can-i-use-both">Can I use both?<a class="here" href="#can-i-use-both" aria-label="Link to: Can I use both?">#</a></h4>
+<p>Yes. Snipper changes nothing about Snipping Tool, unless you give it priority on the same shortcut.</p>
+<h4 id="can-it-record-my-voice-or-my-webcam">Can it record my voice or my webcam?<a class="here" href="#can-it-record-my-voice-or-my-webcam" aria-label="Link to: Can it record my voice or my webcam?">#</a></h4>
+<p>No. It has neither, and never uses the microphone or camera.</p>
+<h4 id="can-it-record-games">Can it record games?<a class="here" href="#can-it-record-games" aria-label="Link to: Can it record games?">#</a></h4>
+<p>It records what Windows can capture, up to 120 fps. Games have not been tested.</p>
+<h4 id="can-it-use-several-screens">Can it use several screens?<a class="here" href="#can-it-use-several-screens" aria-label="Link to: Can it use several screens?">#</a></h4>
+<p>You can choose any one screen, window or area. A capture can&#39;t reach across two screens. Snipper has only been tested on a PC with one screen.</p>
+<h4 id="can-i-open-an-old-picture-or-video-in-the-editor">Can I open an old picture or video in the editor?<a class="here" href="#can-i-open-an-old-picture-or-video-in-the-editor" aria-label="Link to: Can I open an old picture or video in the editor?">#</a></h4>
+<p>Not yet. Only a capture that was just made can be edited.</p>
+<h4 id="does-it-upload-anything-or-make-links-to-share">Does it upload anything or make links to share?<a class="here" href="#does-it-upload-anything-or-make-links-to-share" aria-label="Link to: Does it upload anything or make links to share?">#</a></h4>
+<p>No. It saves files and copies to the clipboard.</p>
+<h4 id="is-there-a-light-mode-or-another-language">Is there a light mode, or another language?<a class="here" href="#is-there-a-light-mode-or-another-language" aria-label="Link to: Is there a light mode, or another language?">#</a></h4>
+<p>Not yet. The interface is dark and in English.</p>
+<h4 id="can-i-use-it-at-work-or-ship-it-with-my-own-program">Can I use it at work, or ship it with my own program?<a class="here" href="#can-i-use-it-at-work-or-ship-it-with-my-own-program" aria-label="Link to: Can I use it at work, or ship it with my own program?">#</a></h4>
+<p>Yes, under the terms of the <a href="https://github.com/Shashwat-Gupta57/Snipper/blob/main/LICENSE">GPL-3.0</a>. For installing it from your own setup, see <a href="#install-it-from-a-script-or-another-program">the quiet install</a>.</p>
+<h4 id="who-makes-it">Who makes it?<a class="here" href="#who-makes-it" aria-label="Link to: Who makes it?">#</a></h4>
+<p><a href="https://github.com/Shashwat-Gupta57">Shashwat Gupta</a>, in the open on GitHub. Snipper is not made by or connected with Microsoft.</p>
+</section></main>
+</div>
+
+<footer>
+  <span>Something missing or wrong? <a href="https://github.com/Shashwat-Gupta57/Snipper/issues/new">Tell us</a>, or <a href="https://github.com/Shashwat-Gupta57/Snipper/tree/web/web/docs">change it yourself</a>.</span>
+  <nav aria-label="More">
+    <a href="./">First page</a>
+    <a href="https://github.com/Shashwat-Gupta57/Snipper">Source code</a>
+    <a href="./llms.txt">For AI assistants</a>
+  </nav>
+</footer>
+</body>
+</html>

@@ -1,0 +1,720 @@
+# Snipper: the complete documentation
+
+Free, open-source screenshots and screen recording for Windows 11. Code: https://github.com/Shashwat-Gupta57/Snipper
+Made from https://snip.talken.in/docs.html. A short version with advice for AI assistants: https://snip.talken.in/llms.txt
+Links that begin with # lead to headings in this file.
+
+# Getting started
+
+Snipper takes screenshots and records your screen on Windows 11. You press one key, choose what to capture, and it is done. It is free, open source and needs no account.
+
+## What you need
+
+- A PC with **64-bit Windows 11**. Windows 10, macOS, Linux and phones are not supported.
+- About 190 MB of disk space.
+- No administrator rights.
+
+## Install it
+
+1. Download [Snipper.exe](https://github.com/Shashwat-Gupta57/Snipper/releases/latest/download/Snipper.exe). This link always gives the newest version.
+2. Open the file. If Windows shows a blue warning, see [Windows warns about the file](#windows-warns-about-the-file).
+3. Choose the shortcut that opens Snipper: **F6**, **Alt+Shift+S** or **Custom**.
+4. Leave **Start with Windows** ticked if you want Snipper ready after every restart. Tick **Add a desktop shortcut** if you want one.
+5. Press **Install**.
+
+Snipper now waits in the notification area, next to the clock. You can delete the downloaded file.
+
+## Windows warns about the file
+
+The file has no paid code-signing certificate, so Windows may say that it protected your PC. If you downloaded it from the link above, choose **More info**, then **Run anyway**. On a PC with Smart App Control turned on, Windows may refuse without offering that choice.
+
+To check the file yourself, compare its SHA-256 with the one GitHub shows on the [release page](https://github.com/Shashwat-Gupta57/Snipper/releases/latest). In PowerShell:
+
+```
+Get-FileHash .\Snipper.exe
+```
+
+## Take your first screenshot
+
+1. Press your shortcut. The screen dims and the toolbar drops in.
+2. Drag over the part you want, and let go.
+3. The picture is now on your clipboard and saved in `Pictures\Snipper`. Paste it anywhere with Ctrl+V.
+
+## Record your first video
+
+1. Press your shortcut and click the video camera in the toolbar.
+2. Drag over an area. Recording starts when you let go.
+3. Press your shortcut again, or click **Stop**. The video is saved in `Videos\Snipper`.
+
+# How do I…
+
+Short answers to the things people want to do. **Settings** means the gear in Snipper's toolbar.
+
+## Open and close
+
+| I want to | Do this |
+|---|---|
+| Open Snipper | Press your shortcut, or click its icon in the notification area |
+| Open it without the shortcut | Click the icon next to the clock. If it is hidden, click the small arrow there first. Or open Snipper from the Start menu. |
+| Close it without capturing | Press Esc, or click the cross in the toolbar |
+| Open the settings | Open Snipper and click the gear, or right-click the icon in the notification area and choose **Settings** |
+| Quit it completely | Right-click the icon and choose **Exit**, or **Settings > General > Quit Snipper** |
+| Start it with Windows, or not | **Settings > General > Start with Windows** |
+| Change the shortcut | **Settings > General > Shortcut > Change** |
+| Make it come from another side of the screen | **Settings > Appearance > Position** |
+
+## Take screenshots
+
+| I want to | Do this |
+|---|---|
+| Capture part of the screen | Choose **Area** and drag |
+| Capture one window | Choose **Window** and click it. It may be covered by others. |
+| Capture a whole screen | Choose **Full screen** and click that screen |
+| Capture an open menu or a tooltip | Open the menu, then press the shortcut. The screen is frozen as it was at that moment. |
+| Only copy, without a file | **Settings > Screenshots > After a screenshot > Copy** |
+| Only save, without touching the clipboard | **Settings > Screenshots > After a screenshot > Save** |
+| Have the mouse pointer in the picture | **Settings > Screenshots > Mouse pointer in screenshots** |
+| Save them somewhere else | **Settings > Screenshots > Save screenshots in > Change** |
+| Find a screenshot again | Click **Folder** in the result, or open `Pictures\Snipper` |
+
+## Record
+
+| I want to | Do this |
+|---|---|
+| Record until I stop it | Choose the video camera, then **Until stopped** |
+| Record for a fixed time | Choose the video camera, then **5 s**, **10 s**, **15 s**, **30 s** or **60 s** |
+| Stop recording | Press your shortcut again, or click **Stop** |
+| Record without sound | **Settings > Video > Computer sound** off |
+| Record smoother video | **Settings > Video > Frame rate > 60 fps** or **120 fps** |
+| Get smaller files | **Settings > Video > Codec > H.265**, a lower **Quality**, or a lower **Frame rate** |
+| Hide the mouse pointer | **Settings > Video > Mouse pointer in videos** off |
+| Record my voice | Not possible yet. Snipper never uses the microphone. |
+| Always open ready to record | **Settings > General > Open with > Last used** |
+
+## Edit
+
+| I want to | Do this |
+|---|---|
+| Draw, point or write on a screenshot | Click **Edit** in the result |
+| Hide something private | **Edit**, then the drop (**Blur**), and drag over it. For passwords, crop them away or cover them, see [Blur](#blur). |
+| Cut the edges off | **Edit**, then **Crop**, drag, and press Enter |
+| Look at a screenshot at full size | Click the small picture in the result, then **Inspect** |
+| Shorten a video | **Edit** in the result, then drag the blue ends in the timeline |
+| Remove a part from the middle | **Split** before it, **Split** after it, click it, **Remove** |
+| Remove the sound from a video | **Edit**, then the loudspeaker |
+| Make a video faster or slower | **Edit**, then **Speed** |
+
+## Look after it
+
+| I want to | Do this |
+|---|---|
+| Update | Click the notification about a new version, or **Settings > About > Check for updates** |
+| See which version I have | **Settings > About** |
+| Remove Snipper | Windows Settings, **Apps > Installed apps > Snipper > Uninstall** |
+| Go back to the first settings | See [Reset all settings](#reset-all-settings) |
+| Report a problem or an idea | [Open an issue on GitHub](https://github.com/Shashwat-Gupta57/Snipper/issues/new) |
+
+# Taking screenshots
+
+## The toolbar
+
+From left to right:
+
+| Button | What it does |
+|---|---|
+| Camera | Takes a screenshot |
+| Video camera | Records. The choices for the length appear next to the shapes. |
+| **Area** | You drag a box |
+| **Window** | You click a window |
+| **Full screen** | You click a screen |
+| Gear | Opens the settings, and comes back here afterwards |
+| Cross | Closes Snipper, the same as Esc |
+
+At the left and right edge of the screen the toolbar is upright and shows only the icons. Rest the mouse on one to see its name.
+
+The screen is frozen while the toolbar is open: you choose from a picture of the moment you pressed the shortcut. It closes by itself when another app comes to the front.
+
+## Area
+
+Drag from one corner to the other. The size in pixels is shown while you drag. An area can't reach from one screen to another; capture a full screen instead.
+
+## Window
+
+Move over the windows and the one under the mouse is highlighted. Click to take it. The picture comes from the window itself, so whatever covers it is not in the picture.
+
+## Full screen
+
+Click the screen you want. With several screens, each is captured on its own.
+
+## The result
+
+After a capture, a small bar shows the picture and what happened to it, for example "Screenshot copied and saved".
+
+| Button | What it does |
+|---|---|
+| The small picture | Makes it larger. **Inspect** then appears. |
+| **Inspect** | Opens the picture in a full-size viewer |
+| **Edit** | Opens the [editor](#editing-screenshots) |
+| **Open** | Opens the file in your usual app. Only there when it was saved. |
+| **Folder** | Shows the file in its folder. Only there when it was saved. |
+| **New** | Takes the next capture |
+
+It leaves after 8 seconds. It stays while the mouse is on it, while the picture is enlarged, and when it reports an error.
+
+## The viewer
+
+Turn the mouse wheel to zoom, double-click to switch between the whole picture and its real size, and drag to move around. From there you can **Edit**, **Copy**, **Open** or **Show in folder**.
+
+## Where screenshots go
+
+By default each one is copied and saved as a PNG file in `Pictures\Snipper`, named `Snip` with the date and time. Both can be changed in the [settings](#screenshot-settings).
+
+If your Pictures folder is synchronised by OneDrive or a similar service, that service uploads what is saved there. Choose another folder to avoid it.
+
+# Recording the screen
+
+## Start
+
+1. Open Snipper and click the video camera.
+2. Choose how long: **Until stopped**, or 5, 10, 15, 30 or 60 seconds.
+3. Drag an area, click a window or click a screen. Recording starts at once.
+
+The bar shows "Starting…" for a moment until the first picture is recorded, then the time. The bar itself is not in the video.
+
+## Stop
+
+Press your shortcut again, or click **Stop** in the bar. A recording also ends by itself when its time is up or when the recorded window is closed.
+
+Always stop before you shut down the PC. A video file is completed only at the end, so a recording that is cut off by a crash or a shutdown is lost. **Exit** and **Quit Snipper** finish it first.
+
+## Recording a window
+
+Other windows may cover it; they are not in the video. Don't minimise it: Windows stops drawing it then, and the video shows a still picture. If you resize it, the picture is scaled with black bars.
+
+## Sound in recordings
+
+With **Computer sound** on, the video has everything the PC plays, including calls and notifications, also when you record a single window. Turn it off for a silent video. The microphone is never recorded.
+
+## Which video settings should I use?
+
+| For | Frame rate | Codec | Quality |
+|---|---|---|---|
+| Showing someone how something works | 30 fps | H.264 | Medium |
+| Most things | 60 fps | H.264 | High |
+| Games and animations on a fast screen | 120 fps | H.264 | High |
+| Small files, for players that support it | 30 or 60 fps | H.265 | Medium |
+
+H.264 plays almost everywhere. H.265 uses 60% of the data, but some players and websites don't take it.
+
+## How large are the files?
+
+At 1920×1200, 60 fps, H.264 and High the target is 17 Mbit/s, which is up to about 130 MB a minute. Medium is a little over half of that, Low a third. When little moves on the screen, files are much smaller.
+
+## Limits
+
+- Video wider or higher than 4096 pixels is scaled down.
+- Areas and windows under 160 pixels get black bars.
+- Protected video, such as many streaming services, usually appears black.
+
+# Editing screenshots
+
+Click **Edit** in the result of a screenshot, or in the viewer.
+
+## The tools
+
+| Tool | How to use it |
+|---|---|
+| **Crop** | Drag a new frame, or drag its edges. **Apply crop** or Enter applies it. |
+| **Draw** | Draw freely |
+| **Highlight** | Like a text marker: wide and see-through |
+| **Arrow** | Drag from where it starts to what it points at |
+| **Box** | Drag a frame around something |
+| **Text** | Click, type, and press Enter |
+| **Blur** | Drag over what should not be readable |
+
+For all of them except Crop and Blur you choose one of six colours (red, yellow, green, blue, white, black) and one of three sizes (thin, medium, thick). The size also sets how large text is.
+
+## Zoom while editing
+
+Turn the mouse wheel, or press +, − and 0 for the whole picture. Dragging draws, so use the wheel at another place to move.
+
+## Undo
+
+Ctrl+Z takes back the last step, Ctrl+Y brings it back. There are buttons for both at the top.
+
+## Save it
+
+**Done** or Ctrl+S does what you chose under **After a screenshot**: copy, save, or both. The edited picture is a new file. The original stays where it is, including everything you blurred or cropped away, so delete it if nobody should have it.
+
+**Cancel** or Esc leaves without saving. If you have changed something, the button turns into **Discard edits** and has to be pressed once more.
+
+## Blur
+
+Blur replaces small squares by their average colour. That makes text unreadable, and the details are not in the new file. It is not proof against someone who tries to calculate the text back. For passwords, bank details and similar, crop them away or draw over them with a thick pen.
+
+# Editing recordings
+
+Click **Edit** in the result of a recording. Only a recording that was just made can be edited; there is no way yet to open an older video.
+
+## The timeline
+
+The strip at the bottom shows the pictures of the video, and below them the sound as a waveform. Click it to go to a moment. The blue frame marks the part you are working on.
+
+## Shorten it
+
+Drag the blue handle at the start or the end.
+
+## Remove a part from the middle
+
+1. Go to where the part begins and click **Split**, or press S.
+2. Go to where it ends and split again.
+3. Click the part and choose **Remove**, or press Delete.
+
+A removed part stays visible, darkened. Click it and choose **Restore** to have it back.
+
+## Be exact
+
+The arrow keys move by one picture, with Shift by one second. In a long video the mouse alone is coarse: in a 10-minute video one pixel is more than half a second.
+
+## Sound and speed
+
+The loudspeaker, or M, removes the sound. **Speed** plays the whole video at 0.5×, 1×, 1.5×, 2× or 4×, and voices keep their normal pitch.
+
+## Export
+
+**Export** or Ctrl+S makes a new video with the codec and quality from the settings, and then does what you chose under **After recording**. The original stays, with everything you removed.
+
+In tests, ten seconds of video took between two and five seconds to export; the very first export took 15. A video is encoded again each time, so keep **Quality** on High if you want to export more than once. In the preview there can be a short hitch where a part was removed. The exported video doesn't have it.
+
+# Every setting
+
+Open Snipper and click the gear, or right-click its icon in the notification area and choose **Settings**. Changes count at once; there is no Save button. Esc or a click outside closes the window.
+
+## Appearance
+
+### Position
+
+The edge of the screen Snipper appears from: **Top**, **Bottom**, **Left** or **Right**. At first: Top.
+
+## Video settings
+
+### Frame rate
+
+How many pictures a second are recorded: **30**, **60** or **120 fps**. More is smoother and makes larger files. At first: 60 fps.
+
+### Codec
+
+**H.264** plays almost everywhere. **H.265** makes smaller files, but some players and sites don't support it. At first: H.264.
+
+### Quality
+
+**Low**, **Medium** or **High**. Higher is sharper when much moves, and larger. At first: High.
+
+### Computer sound
+
+Records what the PC plays. At first: on.
+
+### Mouse pointer in videos
+
+Shows the pointer in recordings. At first: on.
+
+### After recording
+
+**Save** makes a file. **Copy** puts the video on the clipboard, so you can paste it into a chat or folder; that copy is deleted after a day. **Copy and save** does both. At first: Save.
+
+### Save videos in
+
+The folder for recordings. **Change** chooses another. At first: `Videos\Snipper`.
+
+## Screenshot settings
+
+### Mouse pointer in screenshots
+
+Shows the pointer in pictures. Snipper opens a little slower after a pause when this is on. At first: off.
+
+### After a screenshot
+
+**Save**, **Copy**, or **Copy and save**. At first: Copy and save.
+
+### Save screenshots in
+
+The folder for pictures. **Change** chooses another. At first: `Pictures\Snipper`.
+
+## General
+
+### Open with
+
+**Screenshot** always begins with screenshots. **Last used** continues with video if you recorded last. At first: Screenshot.
+
+### Start with Windows
+
+Starts Snipper in the notification area when you sign in, without showing anything. At first: on, unless you unticked it when installing.
+
+### Shortcut
+
+**Change** lets you choose **F6**, **Alt+Shift+S** or **Custom**. For a custom one, press the keys you want. It needs Ctrl, Alt or Win, unless it is a function key; otherwise that key would stop typing everywhere.
+
+Snipper checks whether the combination is already in use and tells you by what. If it is, tick **Give Snipper priority** to take it over, or choose another.
+
+F6 has to be pressed once, because some laptops turn it into another shortcut before Windows sees it.
+
+### Give Snipper priority
+
+Appears only when the shortcut belongs to something else, for example Windows' Snipping Tool. Snipper then answers it first. For this it uses a keyboard hook, which sees every key press on the PC; each one is only compared with your shortcut, and never stored or sent. It doesn't work while an app that runs as administrator is in front.
+
+## About
+
+Shows the version and the licence. **Check for updates** looks for a new version, and turns into **Update to** with its number when there is one. **Quit Snipper** ends it.
+
+## Where the settings are kept
+
+In `%APPDATA%\Snipper\settings.json`, and the shortcut in `shortcut.txt` beside it. Paste `%APPDATA%\Snipper` into the address bar of File Explorer to get there.
+
+## Reset all settings
+
+1. Quit Snipper.
+2. Delete the folder `%APPDATA%\Snipper`.
+3. Open Snipper again. It asks for a shortcut, and everything else is as in the beginning. Your captures are not touched.
+
+# Keyboard shortcuts
+
+## Everywhere
+
+| Keys | What they do |
+|---|---|
+| Your shortcut (F6, Alt+Shift+S or your own) | Opens Snipper. While recording, stops the recording. |
+| Esc | Closes the capture screen, the settings or the viewer |
+
+## In the screenshot editor and viewer
+
+| Keys | What they do |
+|---|---|
+| Mouse wheel, +, − | Zoom |
+| 0 | Show the whole picture |
+| Ctrl+C | Copy the picture as it is now |
+| Ctrl+Z | Undo |
+| Ctrl+Y or Ctrl+Shift+Z | Redo |
+| Enter | Finish text, or apply the crop |
+| Ctrl+S | Done |
+| Esc | Drop what you are drawing, typing or cropping; otherwise cancel |
+
+## In the video editor
+
+| Keys | What they do |
+|---|---|
+| Space | Play or pause |
+| ← → | One picture back or on |
+| Shift+← → | One second back or on |
+| Home, End | To the start or the end |
+| S | Split here |
+| Delete or Backspace | Remove or restore the part |
+| M | Remove the sound, or bring it back |
+| Ctrl+Z, Ctrl+Y | Undo, redo |
+| Ctrl+S | Export |
+| Esc | Stop exporting, or cancel |
+
+# When something doesn't work
+
+## The shortcut does nothing
+
+- Look for Snipper's icon in the notification area, also behind the small arrow. If it isn't there, open Snipper from the Start menu.
+- If an app that runs as administrator is in front, a shortcut taken over with priority doesn't reach Snipper. Click the icon instead.
+- Another app may have taken the combination. Choose another under **Settings > General > Shortcut**.
+
+## F6 opens Windows' Snipping Tool
+
+Some laptops turn F6 into Win+Shift+S. Choose F6 in Snipper, press it once, and tick **Give Snipper priority**. If Snipper says that F6 opened Snipping Tool without sending a key, it can't take it over: use Fn+F6 or another shortcut.
+
+## The video has no sound
+
+Check **Settings > Video > Computer sound**, and that the PC really played something. Your own voice is never recorded, because Snipper doesn't use the microphone. If sound failed, the result bar says so.
+
+## The video shows a still picture
+
+The recorded window was probably minimised. Leave it open. It may be covered by others.
+
+## The video is black
+
+Protected video, such as many streaming services, can't be captured.
+
+## The video doesn't play somewhere
+
+It was probably recorded in H.265. Choose **Settings > Video > Codec > H.264** for the next one.
+
+## Editing an H.265 recording fails
+
+Your PC may lack Windows' decoder for it. Record in H.264, or install *HEVC Video Extensions* from the Microsoft Store.
+
+## My recording is gone
+
+A recording is lost if the PC shuts down or Snipper is ended by force while it is running. Otherwise look in `Videos\Snipper`. With **After recording** set to **Copy**, it is in `%TEMP%\Snipper` and deleted after a day.
+
+## Snipper doesn't show up in my recording
+
+That is intended. It hides its bar, results and editors from captures.
+
+## It can't check for updates
+
+Snipper asks GitHub. A firewall or a missing connection stops that; everything else keeps working. You can always download the [newest version](https://github.com/Shashwat-Gupta57/Snipper/releases/latest) and open it.
+
+## An update went wrong
+
+Snipper puts the old version back by itself. If the power failed at the wrong moment, go to `%LOCALAPPDATA%\Programs\Snipper` and rename `Snipper.exe.old` to `Snipper.exe`, or download Snipper again and open it.
+
+## It is still not solved
+
+Look at the [list of known problems](https://github.com/Shashwat-Gupta57/Snipper/blob/main/docs/ISSUES.md). If yours isn't there, [open an issue](https://github.com/Shashwat-Gupta57/Snipper/issues/new) with your version (**Settings > About**), what you did, and what happened. Issues are public, so don't add screenshots with private things.
+
+# Updating and removing
+
+## Update
+
+Snipper looks for a new version when it starts and every 12 hours. When there is one, a notification appears, and one click on it updates. You can also use **Settings > About** or right-click the icon.
+
+It waits for a recording to finish, downloads the file, compares its checksum with the one GitHub lists, replaces itself and starts again. Settings, shortcut and captures stay.
+
+## Uninstall
+
+Open Windows Settings, **Apps > Installed apps**, find Snipper and choose **Uninstall**.
+
+| Removed | Kept |
+|---|---|
+| The program and its folder | Your screenshots and recordings |
+| Start menu and desktop shortcuts | Your settings, in `%APPDATA%\Snipper` |
+| Start with Windows | Videos that were only copied, in `%TEMP%\Snipper` |
+| Downloaded updates and temporary libraries | |
+
+To remove the settings as well, delete `%APPDATA%\Snipper`.
+
+## Go back to an older version
+
+Uninstall Snipper, then download the version you want from the [releases](https://github.com/Shashwat-Gupta57/Snipper/releases). It will offer the newer one again.
+
+## Where Snipper keeps things
+
+| What | Where |
+|---|---|
+| Screenshots | `Pictures\Snipper` |
+| Recordings and edited videos | `Videos\Snipper` |
+| The program | `%LOCALAPPDATA%\Programs\Snipper` |
+| Settings and shortcut | `%APPDATA%\Snipper` |
+| Videos that were only copied | `%TEMP%\Snipper`, deleted after a day |
+
+## Install it from a script or another program
+
+From version 2.5.0 on, Snipper can install without showing anything:
+
+```
+Snipper.exe --quiet-install [--desktop] [--autostart]
+```
+
+`--desktop` adds a desktop shortcut, `--autostart` turns on Start with Windows. Both count only for a first installation; an update keeps what is there. Run it as the normal user, not as administrator, and keep the file name.
+
+| Exit code | Meaning |
+|---|---|
+| 0 | Installed, updated, or the same or a newer version was already there |
+| 1 | Failed. The reason is on standard error. |
+| 2 | A running Snipper didn't close in time, so nothing was replaced |
+
+It can take a bit over a minute if a running Snipper has to finish something, so don't end it early. To uninstall without questions, run `unins.exe /quiet` in the program folder. More in [Installing](https://github.com/Shashwat-Gupta57/Snipper/blob/main/docs/INSTALLING.md).
+
+# Privacy
+
+No account, no analytics, no telemetry, no log files and no crash reports. Your captures are written only to your PC.
+
+## What Snipper sees
+
+| What | When | Where it goes |
+|---|---|---|
+| A still picture of every screen | When you open it, so you can choose from it | Memory only. The part you choose is kept, the rest is dropped. |
+| Titles and places of windows | When you open it, so you can click one | Memory only |
+| Video of the screen | Only while you record | The video file |
+| What the PC plays | Only while you record with **Computer sound** on | The video file |
+| Microphone and camera | Never | |
+
+## Your keyboard
+
+Normally Windows tells Snipper only that its own shortcut was pressed. With **Give Snipper priority** it uses a hook that sees every key press, compares it with the shortcut and passes it on. Nothing is stored or sent. The same happens while the window for choosing a shortcut is open.
+
+## What goes over the internet
+
+Snipper contacts one server, GitHub: at the start and every 12 hours to ask for the newest version, and to download it when you say so. GitHub sees your IP address and the word "Snipper". There is no setting to turn the check off yet; a firewall can block it and Snipper still works.
+
+## The clipboard
+
+Snipper writes captures to it when a setting or button says so. It never reads it.
+
+## What this website does
+
+It sets no cookies, stores nothing in your browser and has no analytics. It is hosted by GitHub Pages and reached through Cloudflare, so Cloudflare sees your IP address, and GitHub may. The snip you can take on the first page is made in your browser and never sent. What you type into the search of these docs stays in your browser too.
+
+## Check it yourself
+
+The [code is open](https://github.com/Shashwat-Gupta57/Snipper), and [Privacy and data](https://github.com/Shashwat-Gupta57/Snipper/blob/main/docs/PRIVACY-AND-DATA.md) lists every file, registry value and network request.
+
+# How it works
+
+For the curious and for developers. The full version is [Architecture](https://github.com/Shashwat-Gupta57/Snipper/blob/main/docs/ARCHITECTURE.md) in the repository.
+
+## What it is built with
+
+| Part | Technology |
+|---|---|
+| Language and platform | C# on .NET 10 |
+| Interface | WPF, with its own controls and animations |
+| Capturing the screen | Windows.Graphics.Capture, and GDI for the frozen picture |
+| Working on video | Direct3D 11 video processor, through Vortice.Direct3D11 |
+| Encoding | Windows' own MediaTranscoder, with the graphics card's encoder |
+| Sound | WASAPI loopback, through NAudio.Wasapi |
+| Uninstaller | A small .NET Framework program carried inside the exe |
+
+There is no Electron, no browser and no FFmpeg inside. Everything is one exe.
+
+## The four projects
+
+- **Snipper.Core** captures and records. It has no interface and can be used from other code.
+- **Snipper.App** is the program you see.
+- **Snipper.Unins** is the uninstaller.
+- **Snipper.Tests** records real windows and checks the files.
+
+## From the screen to the file
+
+1. Windows hands over a picture on the graphics card whenever something changes.
+2. A precise timer takes the newest one 30, 60 or 120 times a second. If the PC falls behind, pictures are skipped and the others keep their correct times.
+3. The graphics card crops, scales and converts the colours in one step.
+4. Its encoder turns that into H.264 or H.265.
+5. Sound is placed on the same clock and stored as AAC. Together they become an MP4 file.
+
+The pictures never leave the graphics card on the way to the encoder. That is why recording takes little work from the processor.
+
+## The island
+
+The black bar comes in over its edge as a small capsule and springs open. Every movement is a damped spring with a duration and a bounce. Nothing waits for an animation, so you can click from the first moment, and all of them are off when Windows' animation effects are off.
+
+## Measured
+
+All numbers are from one laptop with a 1920×1200 screen; other PCs differ.
+
+| What | Result |
+|---|---|
+| Shortcut to the capture screen | 150 ms the first time, then 47–112 ms |
+| Memory at rest | 25 MB after starting, 44 MB after use |
+| 20 seconds at 60 fps | 1200 pictures, 0 to 2 dropped |
+| Processor while recording | 20–25% of one core, with the test animation |
+
+Every test and its result, failures included, is in [Testing](https://github.com/Shashwat-Gupta57/Snipper/blob/main/docs/TESTING.md).
+
+## Why is the file so large?
+
+It is about 190 MB because it carries .NET with it, so you don't have to install anything, and because it isn't compressed. A compressed file would have to be unpacked into memory, about 80 MB more all the time.
+
+## Build it yourself
+
+You need Git and the [.NET 10 SDK](https://dotnet.microsoft.com/download).
+
+```
+git clone https://github.com/Shashwat-Gupta57/Snipper
+cd Snipper
+dotnet publish Snipper.App -c Release -o dist
+```
+
+This makes `dist\Snipper.exe`.
+
+## Take part
+
+Snipper is under the [GPL-3.0](https://github.com/Shashwat-Gupta57/Snipper/blob/main/LICENSE): you may use, study, share and change it, and a changed version that you share stays under the same licence. Ideas and problems go to [issues](https://github.com/Shashwat-Gupta57/Snipper/issues), changes to pull requests. The [code index](https://github.com/Shashwat-Gupta57/Snipper/blob/main/docs/ARCHITECTURE.md#code-index) says what is in each file.
+
+# This website
+
+How the site itself is designed and built, for anyone who wants to know or do something similar.
+
+## The idea
+
+The site is the product. Its navigation is Snipper's island, you can take a real snip of the first page, and the video editor there works. Everything around that stays quiet and white.
+
+## Colours
+
+| Name | Value | Used for |
+|---|---|---|
+| Paper | `#FBFCFE` | Background |
+| Ink | `#0B1220` | Text and main buttons |
+| Slate | `#52606F` | Secondary text |
+| Island | `#0B0B0C` | The island, editors and the privacy section. The app's own black. |
+| Sky | `#4CC2FF` | Still pictures, crop corners, choices. The app's accent. |
+| Deep blue | `#0A5FC4` | Buttons under the mouse, links |
+| Coral | `#FF5A52` | Recording. The dot in the app's icon. |
+
+Blue stands for pictures and coral for recording. The lines in the background change from one to the other as you scroll into the recording section.
+
+## Type
+
+One family, [Mona Sans](https://github.com/github/mona-sans), a variable font by GitHub under the SIL Open Font License. Headings use its widest cut, 125%, at weight 620, and widen from 75% when they come into view, the way the island opens. The font is part of the site and not loaded from anywhere else.
+
+## Motion
+
+- Buttons and the island use the same spring formula and values as the app: 0.42 seconds with a bounce of 0.28 to open, 0.36 with 0.14 to glide.
+- Crop corners, taken from the icon, spring out around a button under the mouse.
+- The lines in the background are two ribbons drawn on a canvas. They move aside from the pointer in proportion to their distance, so that they never cross or kink.
+- With reduced motion turned on in your system, nothing moves by itself.
+
+## Layout
+
+Headings and text are aligned to the left with a lot of space around them; only the download at the end is centred, inside the corners of the icon. The page tells one story: capture, record, edit, privacy, download.
+
+## What it is made of
+
+Plain HTML, CSS and JavaScript without a framework, bundled by Vite. No pictures are loaded: landscapes, video and lines are drawn in the browser. These docs are Markdown files, and the build turns them into this page and into [llms-full.txt](https://snip.talken.in/llms-full.txt) for AI assistants. It is hosted on GitHub Pages. The code is on the [branch web](https://github.com/Shashwat-Gupta57/Snipper/tree/web/web).
+
+# Questions and answers
+
+### Is Snipper free?
+
+Yes. No price, no trial, no account, no ads and no watermark.
+
+### Is it safe?
+
+The code is open for anyone to check, it needs no administrator rights, and your captures stay on your PC. Windows may warn because the file has no paid signature. Download it only from its [GitHub releases](https://github.com/Shashwat-Gupta57/Snipper/releases) or this site.
+
+### Does it work on Windows 10, a Mac or a phone?
+
+No, only on 64-bit Windows 11.
+
+### How is it different from Windows' Snipping Tool?
+
+It records at up to 120 fps, takes windows that are covered by others, works with a shortcut of your choice, and lets you cut the middle out of a recording. Everything about it can be read in its code.
+
+### Can I use both?
+
+Yes. Snipper changes nothing about Snipping Tool, unless you give it priority on the same shortcut.
+
+### Can it record my voice or my webcam?
+
+No. It has neither, and never uses the microphone or camera.
+
+### Can it record games?
+
+It records what Windows can capture, up to 120 fps. Games have not been tested.
+
+### Can it use several screens?
+
+You can choose any one screen, window or area. A capture can't reach across two screens. Snipper has only been tested on a PC with one screen.
+
+### Can I open an old picture or video in the editor?
+
+Not yet. Only a capture that was just made can be edited.
+
+### Does it upload anything or make links to share?
+
+No. It saves files and copies to the clipboard.
+
+### Is there a light mode, or another language?
+
+Not yet. The interface is dark and in English.
+
+### Can I use it at work, or ship it with my own program?
+
+Yes, under the terms of the [GPL-3.0](https://github.com/Shashwat-Gupta57/Snipper/blob/main/LICENSE). For installing it from your own setup, see [the quiet install](#install-it-from-a-script-or-another-program).
+
+### Who makes it?
+
+[Shashwat Gupta](https://github.com/Shashwat-Gupta57), in the open on GitHub. Snipper is not made by or connected with Microsoft.
