@@ -1,0 +1,65 @@
+@import './style.css';
+
+html { scroll-padding-top: 110px }
+.docs-top { padding: clamp(9rem, 24vh, 14rem) var(--side) clamp(4rem, 12vh, 8rem); max-width: 100rem; margin: 0 auto }
+.docs-top h1 { font-size: clamp(2.4rem, min(8.4vw, 13vh), 7rem) }
+.docs-top .lead { margin-bottom: 0 }
+#paths { position: absolute; height: 100svh }
+
+/* The island, which opens for answers */
+#ask { position: fixed; z-index: 50; top: 16px; left: 50%; translate: -50% 0; width: min(40rem, calc(100vw - 24px)); background: var(--island); border: 1px solid var(--edge); border-radius: 27px; color: #f3f3f3; font-size: .9375rem; line-height: 1.3; overflow: hidden; transition: width .58s var(--glide) }
+#ask:focus-within { width: min(46rem, calc(100vw - 24px)) }
+#ask .line { display: flex; align-items: center; gap: 6px; padding: 6px 7px 6px 14px }
+#ask .brand { padding-right: 6px }
+#ask input { flex: 1; min-width: 0; height: 40px; background: #1c1c1e; color: inherit; border: 0; border-radius: 20px; padding: 0 16px; font: inherit; appearance: none }
+#ask input::placeholder { color: #a1a1a8 }
+#ask input:focus { outline: 2px solid var(--sky); outline-offset: -2px }
+#ask kbd { margin-left: -38px; margin-right: 8px; pointer-events: none; background: #2c2c2e; border: 0; color: #a1a1a8 }
+#ask:focus-within kbd { visibility: hidden }
+#ask :is(a, button):focus-visible { outline-color: #fff; outline-offset: -2px }
+.grow { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .5s var(--glide) } .grow > div { overflow: hidden; min-height: 0 }
+.open .grow { grid-template-rows: 1fr }
+#found { list-style: none; max-height: min(66svh, 34rem); overflow-y: auto; overscroll-behavior: contain; padding: 4px 8px 10px }
+#found a { display: grid; gap: 3px; padding: 11px 14px; border-radius: 18px; text-decoration: none }
+#found a.at { background: #2c2c2e }
+#found b { font-weight: 600; color: #fff } #found small { font-size: .8125rem; color: var(--sky) } #found span { color: #b4b4bb }
+#found .none { padding: 12px 14px; color: #b4b4bb }
+
+/* Chapters beside the text */
+.docs-in { display: grid; grid-template-columns: 15.5rem minmax(0, 47rem); gap: clamp(2.5rem, 6vw, 7rem); padding: 0 var(--side) 8rem; max-width: 100rem; margin: 0 auto }
+.toc { position: sticky; top: 100px; align-self: start; max-height: calc(100svh - 120px); overflow-y: auto; font-size: .9688rem; line-height: 1.35; scrollbar-width: thin }
+.toc ul { list-style: none } .toc summary { display: none }
+.toc a { display: block; padding: 7px 14px; border-radius: 14px; text-decoration: none; color: var(--soft); transition: color .16s, background .16s }
+.toc a:hover { color: var(--ink); background: var(--mist) }
+.toc details > ul > li > a.now { color: var(--ink); font-weight: 620; font-stretch: 108% }
+.toc ul ul { display: grid; grid-template-rows: 0fr; margin-left: 14px; visibility: hidden; height: 0; overflow: hidden }
+.toc li.now ul { display: block; height: auto; visibility: visible; margin-bottom: 10px }
+.toc ul ul a { padding: 5px 14px; font-size: .9063rem } .toc ul ul a.now { color: var(--deep) }
+
+/* The text */
+.chapter { padding-bottom: clamp(5rem, 14vh, 9rem) }
+.chapter > * + * { margin-top: 1.1rem }
+.chapter h2 { font-size: clamp(1.8rem, 4.4vw, 3.4rem); line-height: 1.04; margin-bottom: 2rem; text-wrap: balance }
+.chapter h3, .chapter h4 { font-weight: 620; font-stretch: 112%; letter-spacing: -.02em; line-height: 1.2; position: relative }
+.chapter h3 { font-size: 1.6rem; margin-top: 3.6rem } .chapter h4 { font-size: 1.1875rem; margin-top: 2.2rem; margin-bottom: -.5rem }
+.chapter ul, .chapter ol { padding-left: 1.4rem } .chapter li + li { margin-top: .5rem } .chapter li::marker { color: var(--soft) }
+.chapter p a, .chapter li a, .chapter td a { color: var(--deep) }
+.here { margin-left: .4em; color: #aeb9c7; text-decoration: none; font-weight: 400; opacity: 0; transition: opacity .15s }
+:is(h2, h3, h4):hover > .here, .here:focus-visible { opacity: 1 }
+code { font: .92em/1.5 'Cascadia Mono', Consolas, monospace; background: #edf1f6; border-radius: 6px; padding: .12em .4em; overflow-wrap: break-word }
+pre { background: var(--island); color: #f3f3f3; border-radius: 18px; padding: 1.1rem 1.4rem; overflow-x: auto } pre code { background: none; padding: 0; overflow-wrap: normal }
+kbd { display: inline-block; font-family: inherit; font-size: .82em; font-weight: 600; line-height: 1.5; min-width: 1.9em; text-align: center; padding: .1em .5em; border-radius: 7px; background: #fff; border: 1px solid #cbd5e1; border-bottom-width: 3px }
+.table { overflow-x: auto; margin-top: 1.4rem }
+table { border-collapse: collapse; width: 100%; font-size: 1.0313rem; line-height: 1.45 }
+th { text-align: left; font-weight: 620; color: var(--soft); font-size: .9375rem } th, td { padding: .8rem 1.4rem .8rem 0; vertical-align: top; border-bottom: 1px solid #dce3eb }
+td:first-child { min-width: 9.5rem } tbody tr { transition: background .16s }
+.flash { animation: flash 2.4s }
+@keyframes flash { 0%, 50% { background: rgb(76 194 255 / .28); box-shadow: 0 0 0 8px rgb(76 194 255 / .28) } }
+.bar-figure { margin: 1.5rem 0; padding: 2.4rem 1rem; border-radius: 24px; background: linear-gradient(#0a5fc4, #4cc2ff 70%, #d6f1ff); display: grid; justify-items: center }
+.bar-figure .bar { position: static; translate: none }
+
+@media (max-width: 960px) {
+  .docs-in { grid-template-columns: minmax(0, 1fr); gap: 3.5rem }
+  .toc { position: static; max-height: none; background: var(--mist); border-radius: 24px; padding: 6px } .toc summary { display: list-item; margin-left: 1.6rem; padding: 12px 6px; cursor: pointer; font-weight: 620 } .toc li.now ul, .toc ul ul { display: none }
+}
+@media (max-width: 560px) { #ask .brand span, #ask kbd { display: none } td, th { padding-right: .9rem } td:first-child { min-width: 7.5rem } .bar-figure .bar { scale: 1; padding: 5px; gap: 0 } .bar-figure .ic { padding: 7px } }

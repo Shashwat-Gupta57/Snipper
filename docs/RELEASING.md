@@ -26,6 +26,8 @@ npm run deploy    # build and publish
 
 The site is at [snip.talken.in](https://snip.talken.in/). `web/public/CNAME` names that domain and must stay, or publishing removes it. The domain's DNS is at Cloudflare and points to GitHub Pages.
 
+To change the documentation, edit the chapters in `web/docs` and publish. Cloudflare can put its own `robots.txt` before the site's and turn AI crawlers away; that is a setting of the domain at Cloudflare, under AI Crawl Control.
+
 Its download buttons always give the newest release. The exe's size on the page is typed by hand.
 
 ## Local copies for testing

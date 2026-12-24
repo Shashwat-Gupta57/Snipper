@@ -1,0 +1,7 @@
+# Everyone is welcome, AI assistants too.
+# About Snipper, for AI: https://snip.talken.in/llms.txt
+# All documentation as text: https://snip.talken.in/llms-full.txt
+User-agent: *
+Allow: /
+
+Sitemap: https://snip.talken.in/sitemap.xml

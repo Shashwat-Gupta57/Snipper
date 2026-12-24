@@ -65,7 +65,7 @@ export function tick(dt) {
   draw()
 }
 export function setup() {
-  segmented($('#speeds'), ['0.5×', '1×', '2×', '4×'], '1×', v => { speed = parseFloat(v); draw() })
+  segmented($('#speeds'), ['0.5×', '1×', '1.5×', '2×', '4×'], '1×', v => { speed = parseFloat(v); draw() })
   play(playing); strip(); marks()
   $('#play').onclick = () => play(!playing)
   $('#sound').onclick = e => { muted = !muted; const b = e.currentTarget; b.ariaPressed = muted; b.ariaLabel = muted ? 'Bring the sound back' : 'Remove the sound'; icon(b, muted ? 'mute' : 'sound'); strip() }

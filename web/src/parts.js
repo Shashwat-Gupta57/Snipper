@@ -16,3 +16,17 @@ export function segmented(box, choices, now, change) {
   }
   new ResizeObserver(place).observe(box)
 }
+
+// The springs of Snipper.App/Motion.cs, as CSS easing curves.
+function spring(seconds, bounce) {
+  const omega = 2 * Math.PI / seconds, zeta = 1 - bounce, damped = omega * Math.sqrt(1 - zeta * zeta)
+  return `linear(${Array.from({ length: 41 }, (_, i) => {
+    const t = i / 40 * seconds * 1.6
+    return i === 40 ? 1 : (1 - Math.exp(-zeta * omega * t) * (Math.cos(damped * t) + zeta * omega / damped * Math.sin(damped * t))).toFixed(4)
+  })})`
+}
+export function springs() {
+  if (!CSS.supports('transition-timing-function', 'linear(0, 1)')) return
+  document.documentElement.style.setProperty('--open', spring(.42, .28))
+  document.documentElement.style.setProperty('--glide', spring(.36, .14))
+}

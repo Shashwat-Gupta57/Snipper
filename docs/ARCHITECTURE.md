@@ -182,7 +182,11 @@ A second copy signals the first through the named event `Local\Snipper.Open` and
 | `src/snip.js` | The island at the top, and taking a real snip of the first screen |
 | `src/film.js` | The small video editor |
 | `src/parts.js` | Sliding choices, icons |
-| `public/` | Icon, picture for shared links, font licence, and `CNAME` with the site's domain |
+| `docs/*.md` | The documentation for users, one file per chapter, in the order of their numbers. The only source: the build makes `docs.html` and `llms-full.txt` from it, and fails on two headings with the same name or a link to a missing one. |
+| `docs.html`, `src/docs.css`, `src/docs.js` | The page around it, its looks, and the search. Each table row and each part under a heading is one answer. |
+| `vite.config.js` | Turns the chapters into the page and the text file |
+| `public/llms.txt` | Written by hand for AI assistants: facts, how to help a user, what not to say, the site's design |
+| `public/` | Also the icon, picture for shared links, font licence, `robots.txt`, `sitemap.xml`, and `CNAME` with the site's domain |
 
 With reduced motion turned on in the system, nothing moves by itself.
 
@@ -195,4 +199,4 @@ With reduced motion turned on in the system, nothing moves by itself.
 
 They bring in Vortice.DXGI, Vortice.DirectX, Vortice.Mathematics, SharpGen.Runtime (a 2.4.2 beta, required by Vortice), NAudio.Core and System.Numerics.Tensors. The tests also need ffmpeg and ffprobe on the PATH; the app does not.
 
-The website uses the font Mona Sans (`@fontsource-variable/mona-sans` 5.3.1), Vite to build and gh-pages to publish. None of it is part of Snipper.exe.
+The website uses the font Mona Sans (`@fontsource-variable/mona-sans` 5.3.1), Vite and marked to build, and gh-pages to publish. None of it is part of Snipper.exe.

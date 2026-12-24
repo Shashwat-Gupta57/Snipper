@@ -28,6 +28,7 @@ Screenshots and screen recording for Windows 11, in one exe. Pick an area, a win
 
 | Document | What is in it |
 |---|---|
+| [How to use it](https://snip.talken.in/docs.html) | Every button, setting and shortcut, and what to do when something doesn't work |
 | [Installing](docs/INSTALLING.md) | What installing and uninstalling do |
 | [Privacy and data](docs/PRIVACY-AND-DATA.md) | Every file, registry value, network request, key press and clipboard use; memory and disk use |
 | [Architecture](docs/ARCHITECTURE.md) | How it works, and an index of every file in the code |
